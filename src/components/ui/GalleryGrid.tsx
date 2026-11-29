@@ -1,10 +1,10 @@
 'use client'
 
-import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import Image from 'next/image'
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 
 import { cn } from '@/lib/cn'
+import { Lightbox, type LightboxStrings } from './Lightbox'
 
 export type GalleryItem = {
   id: number | string
@@ -12,60 +12,46 @@ export type GalleryItem = {
   thumb: string
   alt: string
   caption?: string | null
+  /** Width / height, so the viewer can size each photo before it loads. */
+  ratio?: number
   category?: string | null
   /** F-15 staging marker, computed on the server. */
   marker?: { 'data-unverified'?: '' }
 }
 
-type Strings = {
+type Strings = LightboxStrings & {
   filterLabel: string
   all: string
   categories: Record<string, string>
   open: string
-  close: string
-  previous: string
-  next: string
-  of: string
 }
 
 /**
- * F-04 gallery: category filter + lightbox. The lightbox is a native <dialog>, which traps focus
- * and closes on Esc; ← / → move between photos.
+ * F-04 gallery: category filter + full-screen photo viewer (Lightbox.tsx).
  */
 export function GalleryGrid({ items, t }: { items: GalleryItem[]; t: Strings }) {
   const [filter, setFilter] = useState<string>('all')
   const [index, setIndex] = useState<number | null>(null)
-  const dialog = useRef<HTMLDialogElement>(null)
 
   const categories = useMemo(
     () => Object.keys(t.categories).filter((key) => items.some((item) => item.category === key)),
     [items, t.categories],
   )
   const visible = useMemo(() => (filter === 'all' ? items : items.filter((i) => i.category === filter)), [items, filter])
-  const current = index === null ? null : visible[index]
-
-  const open = (i: number) => {
-    setIndex(i)
-    dialog.current?.showModal()
-  }
-  const close = useCallback(() => dialog.current?.close(), [])
-  const step = useCallback(
-    (delta: number) => setIndex((i) => (i === null ? i : (i + delta + visible.length) % visible.length)),
-    [visible.length],
+  const slides = useMemo(
+    () =>
+      visible.map(({ id, src, alt, caption, ratio, category }) => ({
+        id,
+        src,
+        alt,
+        caption,
+        ratio,
+        label: category ? t.categories[category] : null,
+      })),
+    [visible, t.categories],
   )
-
-  useEffect(() => {
-    const el = dialog.current
-    if (!el) return
-    const onClose = () => setIndex(null)
-    el.addEventListener('close', onClose)
-    return () => el.removeEventListener('close', onClose)
-  }, [])
-
-  const onDialogKey = (e: KeyboardEvent<HTMLDialogElement>) => {
-    if (e.key === 'ArrowRight') step(1)
-    else if (e.key === 'ArrowLeft') step(-1)
-  }
+  const open = (i: number) => setIndex(i)
+  const onClose = useCallback(() => setIndex(null), [])
 
   return (
     <div className="flex flex-col gap-6">
@@ -116,65 +102,13 @@ export function GalleryGrid({ items, t }: { items: GalleryItem[]; t: Strings }) 
         ))}
       </ul>
 
-      <dialog
-        ref={dialog}
-        onKeyDown={onDialogKey}
-        onClick={(e) => e.target === dialog.current && close()}
-        aria-label={current?.alt}
-        className="m-auto h-[min(92dvh,56rem)] w-[min(96vw,80rem)] max-w-none on-dark rounded-card bg-foreground/95 p-0 text-white backdrop:bg-black/70"
-      >
-        {current && (
-          <div className="flex h-full flex-col gap-3 p-4 md:p-6">
-            <div className="flex items-center justify-between gap-4">
-              <span className="text-small">
-                {(index ?? 0) + 1} {t.of} {visible.length}
-                {current.category ? ` · ${t.categories[current.category] ?? ''}` : ''}
-              </span>
-              <button
-                type="button"
-                onClick={close}
-                aria-label={t.close}
-                className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/40 hover:bg-white/10"
-              >
-                <X className="size-5" aria-hidden="true" />
-              </button>
-            </div>
-            <div className="relative flex min-h-0 flex-1 items-center gap-3">
-              <button
-                type="button"
-                onClick={() => step(-1)}
-                aria-label={t.previous}
-                className="hidden size-12 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/40 hover:bg-white/10 sm:inline-flex"
-              >
-                <ChevronLeft className="size-6" aria-hidden="true" />
-              </button>
-              <div className="relative h-full flex-1">
-                {/* key: remount per photo so the previous image never shows under a new caption */}
-                <Image key={current.src} src={current.src} alt={current.alt} fill sizes="90vw" className="object-contain" />
-              </div>
-              <button
-                type="button"
-                onClick={() => step(1)}
-                aria-label={t.next}
-                className="hidden size-12 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/40 hover:bg-white/10 sm:inline-flex"
-              >
-                <ChevronRight className="size-6" aria-hidden="true" />
-              </button>
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-small text-white/85">{current.caption || current.alt}</p>
-              <div className="flex gap-2 sm:hidden">
-                <button type="button" onClick={() => step(-1)} aria-label={t.previous} className="inline-flex size-11 items-center justify-center rounded-full border border-white/40">
-                  <ChevronLeft className="size-5" aria-hidden="true" />
-                </button>
-                <button type="button" onClick={() => step(1)} aria-label={t.next} className="inline-flex size-11 items-center justify-center rounded-full border border-white/40">
-                  <ChevronRight className="size-5" aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </dialog>
+      <Lightbox
+        items={slides}
+        index={index}
+        onIndexChange={setIndex}
+        onClose={onClose}
+        t={t}
+      />
     </div>
   )
 }

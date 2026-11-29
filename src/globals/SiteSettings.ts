@@ -1,6 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { approverFieldAccess, hasRole } from '../access/roles'
+import { mapEmbedSrc } from '../lib/mapEmbed'
 
 /** Contact details, opening hours and switches used across the site (spec §3.2, §4, F-03, F-14). */
 export const SiteSettings: GlobalConfig = {
@@ -46,7 +47,20 @@ export const SiteSettings: GlobalConfig = {
           fields: [
             { name: 'address', type: 'textarea', localized: true, required: true },
             { name: 'mapsUrl', type: 'text', admin: { description: 'Google Maps link for "Get Directions".' } },
-            { name: 'mapEmbedUrl', type: 'text' },
+            {
+              name: 'mapEmbedUrl',
+              type: 'text',
+              admin: {
+                description:
+                  'Google Maps › Share › Embed a map › Copy HTML, then paste here. The whole <iframe> code or just its URL both work.',
+              },
+              hooks: {
+                // Keep only the embed URL from a pasted <iframe> code.
+                beforeValidate: [({ value }) => (typeof value === 'string' && value.trim() ? (mapEmbedSrc(value) ?? value) : value)],
+              },
+              validate: (value: string | null | undefined) =>
+                !value || mapEmbedSrc(value) !== null || 'Paste the Google Maps embed code or its URL (https://www.google.com/maps/embed?pb=…).',
+            },
             {
               name: 'openingHours',
               type: 'array',

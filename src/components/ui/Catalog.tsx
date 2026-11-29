@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useState, type ReactNode } from 'react'
 
 import { cn } from '@/lib/cn'
+import { fillGrid, type GridColumns } from '@/lib/fillGrid'
 
 type Filter = { value: string; label: string }
 type Item = { id: string | number; type: string; node: ReactNode }
@@ -22,7 +23,8 @@ export function Catalog({
   viewAll,
   mobileLimit,
   dark,
-  gridClass = 'gap-6 sm:grid-cols-2 lg:grid-cols-3',
+  columns = { sm: 2, lg: 3 },
+  gridClass = 'gap-6',
 }: {
   filters: Filter[]
   allLabel: string
@@ -33,6 +35,9 @@ export function Catalog({
   mobileLimit?: number
   /** On a dark section. */
   dark?: boolean
+  /** Maximum columns per breakpoint; fewer cards (e.g. some unpublished, or a filter) fill the row. */
+  columns?: GridColumns
+  /** Gaps. */
   gridClass?: string
 }) {
   const [active, setActive] = useState('all')
@@ -40,6 +45,9 @@ export function Catalog({
   const count = (value: string) =>
     value === 'all' ? items.length : items.filter((i) => i.type === value).length
   const pills = [{ value: 'all', label: allLabel }, ...filters].filter((f) => count(f.value) > 0)
+  // Phones show only the first `mobileLimit` cards of "All".
+  const phoneCount = mobileLimit != null && active === 'all' ? Math.min(visible.length, mobileLimit) : visible.length
+  const layout = fillGrid(visible.length, columns, phoneCount)
 
   return (
     <div className="flex flex-col gap-8">
@@ -70,11 +78,13 @@ export function Catalog({
       <p className="sr-only" aria-live="polite">
         {resultsLabel.replace('{n}', String(visible.length))}
       </p>
-      <ul data-stagger className={cn('grid', gridClass)}>
+      <ul data-stagger className={cn(layout.grid, gridClass)}>
         {visible.map((item, index) => (
           <li
             key={item.id}
             className={cn(
+              '@container',
+              layout.item(index),
               mobileLimit != null && active === 'all' && index >= mobileLimit && 'max-sm:hidden',
             )}
           >

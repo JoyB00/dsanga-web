@@ -48,6 +48,7 @@ export default async function GalleryPage({ params }: Props) {
       thumb: mediaSrc(m.sizes?.card?.url || m.url, m.updatedAt)!,
       alt: m.alt,
       caption: m.caption,
+      ratio: m.width && m.height ? m.width / m.height : undefined,
       category: m.galleryCategory,
       marker: temp(m),
     }))
@@ -79,6 +80,10 @@ export default async function GalleryPage({ params }: Props) {
               previous: t.gallery.previous,
               next: t.gallery.next,
               of: t.gallery.of,
+              zoomIn: t.gallery.zoomIn,
+              zoomOut: t.gallery.zoomOut,
+              fullscreen: t.gallery.fullscreen,
+              exitFullscreen: t.gallery.exitFullscreen,
             }}
           />
         )}

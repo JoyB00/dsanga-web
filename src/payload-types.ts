@@ -1594,6 +1594,9 @@ export interface SiteSetting {
    * Google Maps link for "Get Directions".
    */
   mapsUrl?: string | null;
+  /**
+   * Google Maps › Share › Embed a map › Copy HTML, then paste here. The whole <iframe> code or just its URL both work.
+   */
   mapEmbedUrl?: string | null;
   openingHours?:
     | {

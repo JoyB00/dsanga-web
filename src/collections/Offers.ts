@@ -1,7 +1,7 @@
 import type { CollectionConfig, Where } from 'payload'
 
 import { canEditContent } from '../access/roles'
-import { governanceFields } from '../fields/governance'
+import { governanceFields, publishStatusField } from '../fields/governance'
 import { readPrice, showPriceField } from '../fields/price'
 import { auditHooks } from '../hooks/auditLog'
 import { restrictPublish } from '../hooks/restrictPublish'
@@ -12,7 +12,7 @@ export const Offers: CollectionConfig = {
   admin: {
     group: 'Content',
     useAsTitle: 'title',
-    defaultColumns: ['title', 'validFrom', 'validUntil', '_status', 'verified'],
+    defaultColumns: ['title', 'publishStatus', 'validFrom', 'validUntil', 'verified'],
   },
   versions: { drafts: true, maxPerDoc: 25 },
   defaultSort: 'validUntil',
@@ -63,5 +63,6 @@ export const Offers: CollectionConfig = {
     { name: 'terms', type: 'richText', localized: true },
     showPriceField,
     ...governanceFields,
+    publishStatusField,
   ],
 }

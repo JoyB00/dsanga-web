@@ -44,6 +44,8 @@ import {
 import { pageMetadata, SITE_NAME } from '@/lib/seo'
 import { temp } from '@/lib/verification'
 import type { Experience } from '@/payload-types'
+import { fillGrid } from '@/lib/fillGrid'
+import { mapEmbedSrc } from '@/lib/mapEmbed'
 
 type Props = { params: Promise<{ locale: string }> }
 type ExpType = Experience['type']
@@ -144,7 +146,7 @@ export default async function HomePage({ params }: Props) {
           {offers.length > 0 && (
             <ul data-stagger className={cn('grid gap-6 md:gap-8', offers.length > 1 && 'md:grid-cols-2')}>
               {offers.map((offer) => (
-                <li key={offer.id}>
+                <li key={offer.id} className="@container">
                   <OfferPackageCard offer={offer} locale={locale} whatsapp={wa} />
                 </li>
               ))}
@@ -155,9 +157,9 @@ export default async function HomePage({ params }: Props) {
               <p className="text-center font-display text-[24px] font-bold md:text-[28px]">
                 {t.home.venueTitle}
               </p>
-              <ul data-stagger className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-                {venues.map((pkg) => (
-                  <li key={pkg.id}>
+              <ul data-stagger className={cn(fillGrid(venues.length, { sm: 2, lg: 3 }).grid, 'gap-4 sm:gap-6')}>
+                {venues.map((pkg, i) => (
+                  <li key={pkg.id} className={cn('@container', fillGrid(venues.length, { sm: 2, lg: 3 }).item(i))}>
                     <VenuePackageCard pkg={pkg} locale={locale} />
                   </li>
                 ))}
@@ -181,7 +183,7 @@ export default async function HomePage({ params }: Props) {
               </Link>
             }
           />
-          <PhotoMosaic photos={photos} />
+          <PhotoMosaic photos={photos} lightbox={t.gallery} />
         </Section>
       )}
 
@@ -195,7 +197,8 @@ export default async function HomePage({ params }: Props) {
         />
         <Catalog
           dark
-          gridClass="grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4"
+          columns={{ base: 2, sm: 2, lg: 4 }}
+          gridClass="gap-3 sm:gap-6"
           allLabel={t.catalog.all}
           resultsLabel={t.catalog.results}
           mobileLimit={4}
@@ -274,7 +277,7 @@ export default async function HomePage({ params }: Props) {
         </div>
         <ul data-stagger className="grid grid-cols-2 gap-x-4 gap-y-6 border-t border-border pt-8 lg:grid-cols-4">
           {values.map(({ icon: Icon, label, text }, i) => (
-            <li key={label} className="flex items-start gap-3">
+            <li key={label} className="flex flex-col items-start gap-2 min-[360px]:flex-row min-[360px]:gap-3">
               <span
                 className={cn(
                   'inline-flex size-11 shrink-0 items-center justify-center rounded-xl',
@@ -385,10 +388,10 @@ export default async function HomePage({ params }: Props) {
           title={home?.visit?.title || t.home.visitTitle}
         />
         <div className="grid gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          {settings?.mapEmbedUrl ? (
+          {mapEmbedSrc(settings?.mapEmbedUrl) ? (
             <iframe
               title={home?.visit?.title || t.home.visitTitle}
-              src={settings.mapEmbedUrl}
+              src={mapEmbedSrc(settings?.mapEmbedUrl) ?? undefined}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
               className="aspect-video w-full rounded-media border-0 sm:aspect-[4/3]"

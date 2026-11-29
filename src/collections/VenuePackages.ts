@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { canEditContent } from '../access/roles'
-import { governanceFields } from '../fields/governance'
+import { governanceFields, publishStatusField } from '../fields/governance'
 import { readPrice, showPriceField } from '../fields/price'
 import { auditHooks } from '../hooks/auditLog'
 import { restrictPublish } from '../hooks/restrictPublish'
@@ -9,7 +9,7 @@ import { restrictPublish } from '../hooks/restrictPublish'
 /** Private event / venue hire packages on the Events page. */
 export const VenuePackages: CollectionConfig = {
   slug: 'venue-packages',
-  admin: { group: 'Content', useAsTitle: 'name', defaultColumns: ['name', 'capacity', 'priceFrom', 'verified'] },
+  admin: { group: 'Content', useAsTitle: 'name', defaultColumns: ['name', 'publishStatus', 'capacity', 'priceFrom', 'verified'] },
   versions: { drafts: true, maxPerDoc: 10 },
   access: {
     read: ({ req }) => (req.user ? true : { _status: { equals: 'published' } }),
@@ -31,5 +31,6 @@ export const VenuePackages: CollectionConfig = {
     { name: 'order', type: 'number', defaultValue: 0, admin: { position: 'sidebar' } },
     showPriceField,
     ...governanceFields,
+    publishStatusField,
   ],
 }

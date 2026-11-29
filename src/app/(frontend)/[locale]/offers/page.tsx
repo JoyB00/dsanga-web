@@ -73,7 +73,7 @@ export default async function OffersPage({ params }: Props) {
           <>
             <ul data-stagger className={cn('grid gap-6 md:gap-8', offers.length > 1 && 'md:grid-cols-2')}>
               {offers.map((offer) => (
-                <li key={offer.id}>
+                <li key={offer.id} className="@container">
                   <OfferPackageCard offer={offer} locale={locale} whatsapp={wa} full />
                 </li>
               ))}

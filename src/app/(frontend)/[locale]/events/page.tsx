@@ -19,6 +19,7 @@ import { WhatsAppButton, WhatsAppNotice } from '@/components/ui/WhatsAppButton'
 import { eventPrice } from '@/lib/price'
 import { pageMetadata } from '@/lib/seo'
 import { temp } from '@/lib/verification'
+import { fillGrid } from '@/lib/fillGrid'
 
 type Props = { params: Promise<{ locale: string }> }
 
@@ -94,16 +95,20 @@ export default async function EventsPage({ params }: Props) {
             <p className="text-muted-foreground">{t.events.noUpcoming}</p>
           </Panel>
         ) : (
-          <ul data-stagger className={cn('grid gap-6 sm:grid-cols-2', upcoming.length > 2 && 'lg:grid-cols-3')}>
-            {upcoming.map((ev) => (
+          <ul data-stagger className={cn(fillGrid(upcoming.length, { sm: 2, lg: 3 }).grid, 'gap-6')}>
+            {upcoming.map((ev, i) => (
               <li
                 key={ev.id}
                 {...temp(ev)}
-                className="group flex flex-col overflow-hidden rounded-card bg-surface shadow-card"
+                className={cn(
+                  'group @container flex flex-col overflow-hidden rounded-card bg-surface shadow-card',
+                  fillGrid(upcoming.length, { sm: 2, lg: 3 }).item(i),
+                )}
               >
                 <WavePhoto
                   media={ev.image}
                   placeholder={ev.title}
+                  className="aspect-[16/10] @min-[40rem]:aspect-[21/9]"
                   sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                 >
                   <div className="absolute top-4 left-4 flex w-16 flex-col items-center rounded-2xl bg-surface py-1.5 text-primary shadow-raised">
@@ -194,16 +199,20 @@ export default async function EventsPage({ params }: Props) {
             eyebrow={t.events.archiveEyebrow}
             title={t.events.archiveTitle}
           />
-          <ul data-stagger className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {past.map((ev) => (
-              <li key={ev.id} {...temp(ev)} className="group flex flex-col gap-2">
+          <ul data-stagger className={cn(fillGrid(past.length, { base: 2, lg: 4 }).grid, 'gap-4')}>
+            {past.map((ev, i) => (
+              <li
+                key={ev.id}
+                {...temp(ev)}
+                className={cn('group @container flex flex-col gap-2', fillGrid(past.length, { base: 2, lg: 4 }).item(i))}
+              >
                 <div className="zoom-media overflow-hidden rounded-card">
                   <CmsImage
                     media={ev.image}
                     placeholder={ev.title}
                     size="thumb"
                     sizes="(min-width: 1024px) 25vw, 50vw"
-                    className="aspect-[4/3] w-full"
+                    className="aspect-[4/3] w-full @min-[30rem]:aspect-[16/9]"
                   />
                 </div>
                 <strong>{ev.title}</strong>

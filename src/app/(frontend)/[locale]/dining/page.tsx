@@ -10,6 +10,7 @@ import { MenuTabs, type MenuCategory } from '@/components/ui/MenuTabs'
 import { href, localeFromParams } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { formatRupiah } from '@/lib/format'
+import { mediaSrc } from '@/lib/media'
 import { getSiteSettings } from '@/lib/payload'
 import { getExperience, getMenuItems } from '@/lib/queries'
 import { temp } from '@/lib/verification'
@@ -28,6 +29,12 @@ import { Eyebrow, Section, SectionHeader } from '@/components/ui/Section'
 import { CtaBand } from '@/components/ui/CtaBand'
 import { WhatsAppButton } from '@/components/ui/WhatsAppButton'
 import { pageMetadata } from '@/lib/seo'
+import { cn } from '@/lib/cn'
+import { fillGrid } from '@/lib/fillGrid'
+
+/** Menu photo for the menu book: the small thumb size. */
+const menuThumb = (image: MenuItem['image']) =>
+  typeof image === 'object' && image ? (mediaSrc(image.sizes?.thumb?.url || image.url, image.updatedAt) ?? null) : null
 
 type Props = { params: Promise<{ locale: string }> }
 
@@ -75,6 +82,7 @@ export default async function DiningPage({ params }: Props) {
         description: item.description,
         note: item.dietaryNote,
         price: formatRupiah(item.price), // '' when hidden
+        image: menuThumb(item.image),
         marker: temp(item),
       })),
   })).filter((cat) => cat.items.length > 0)
@@ -120,17 +128,20 @@ export default async function DiningPage({ params }: Props) {
       {featured.length > 0 && (
         <Section tone="cream">
           <SectionHeader eyebrow={t.dining.signatureEyebrow} title={t.dining.signatureTitle} />
-          <ul data-stagger className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {featured.map((item) => (
+          <ul data-stagger className={cn(fillGrid(featured.length, { sm: 2, lg: 4 }).grid, 'gap-5')}>
+            {featured.map((item, i) => (
               <li
                 key={item.id}
                 {...temp(item)}
-                className="group flex flex-col overflow-hidden rounded-card bg-surface shadow-card"
+                className={cn(
+                  'group @container flex flex-col overflow-hidden rounded-card bg-surface shadow-card',
+                  fillGrid(featured.length, { sm: 2, lg: 4 }).item(i),
+                )}
               >
                 <WavePhoto
                   media={item.image}
                   placeholder={item.name}
-                  className="aspect-[4/3] sm:aspect-square"
+                  className="aspect-[4/3] sm:aspect-square @min-[28rem]:aspect-[16/10] @min-[48rem]:aspect-[21/9]"
                   sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
                 />
                 <div className="relative -mt-px flex flex-1 flex-col gap-1.5 bg-surface px-5 pt-2 pb-5">
@@ -173,7 +184,17 @@ export default async function DiningPage({ params }: Props) {
             ) : undefined
           }
         />
-        <MenuTabs categories={categories} label={t.dining.menuTitle} />
+        <MenuTabs
+          categories={categories}
+          t={{
+            label: t.dining.menuTitle,
+            previous: t.dining.menuPrevPage,
+            next: t.dining.menuNextPage,
+            page: t.dining.menuPage,
+            of: t.gallery.of,
+            end: t.dining.menuEnd,
+          }}
+        />
         <p className="text-small text-muted-foreground">{t.dining.allergyNote}</p>
         <p className="text-small font-semibold text-foreground">{t.dining.tableNote}</p>
       </Section>

@@ -41,6 +41,16 @@ test.describe('Admin Panel', () => {
     await expect(listViewArtifact).toBeVisible()
   })
 
+  test('lists show whether each record is published', async () => {
+    await page.goto('http://localhost:3000/admin/collections/experiences')
+    await expect(page.locator('th', { hasText: 'Status' })).toBeVisible()
+    const statuses = page.locator('td.cell-publishStatus .pill')
+    await expect(statuses.first()).toBeVisible()
+    for (const text of await statuses.allInnerTexts()) {
+      expect(['Published', 'Published · unpublished edits', 'Unpublished', 'Draft']).toContain(text.trim())
+    }
+  })
+
   test('can navigate to edit view', async () => {
     await page.goto('http://localhost:3000/admin/collections/users/create')
     await expect(page).toHaveURL(/\/admin\/collections\/users\/[a-zA-Z0-9-_]+/)

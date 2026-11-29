@@ -112,7 +112,7 @@ export default async function AboutPage({ params }: Props) {
       {/* Purpose, next to a staggered photo wall */}
       <Section tone="white">
         <div className="grid items-center gap-12 lg:grid-cols-2">
-          <PhotoMosaic photos={photos.slice(0, 4)} columns={2} />
+          <PhotoMosaic photos={photos.slice(0, 4)} columns={2} lightbox={t.gallery} />
           <div className="flex flex-col items-start gap-6">
             <SectionHeader
               center={false}

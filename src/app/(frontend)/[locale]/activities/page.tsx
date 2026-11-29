@@ -69,7 +69,8 @@ export default async function ActivitiesPage({ params }: Props) {
         <Catalog
           allLabel={t.catalog.all}
           resultsLabel={t.catalog.results}
-          gridClass="grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4"
+          columns={{ base: 2, sm: 2, lg: 4 }}
+          gridClass="gap-3 sm:gap-6"
           filters={[
             { value: 'available', label: t.status.available },
             { value: 'coming-soon', label: t.status.comingSoon },

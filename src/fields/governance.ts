@@ -31,3 +31,16 @@ export const governanceFields: Field[] = [
     },
   },
 ]
+
+/**
+ * "Status" column for collections with drafts: Published / Published · unpublished edits / Unpublished / Draft.
+ * A UI field stores nothing; it only adds the list column (src/components/admin/PublishStatusCell.tsx).
+ */
+export const publishStatusField: Field = {
+  name: 'publishStatus',
+  type: 'ui',
+  label: 'Status',
+  admin: {
+    components: { Cell: '@/components/admin/PublishStatusCell#PublishStatusCell' },
+  },
+}

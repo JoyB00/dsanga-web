@@ -11,6 +11,7 @@ import { href, isLocale, locales } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { Analytics } from '@/components/Analytics'
 import { MotionEffects } from '@/components/MotionEffects'
+import { WelcomeOffer } from '@/components/WelcomeOffer'
 import { getSiteSettings } from '@/lib/payload'
 import { getHomePage } from '@/lib/queries'
 import { indexingAllowed, SITE_NAME, siteUrl } from '@/lib/seo'
@@ -94,6 +95,8 @@ export default async function LocaleLayout({
           label={t.askUs}
           variant="floating"
         />
+        {/* First-visit popup with the newest offers (src/components/WelcomeOfferDialog.tsx). */}
+        <WelcomeOffer locale={locale} whatsapp={settings?.whatsappNumber} />
         {gaId && (
           <Analytics
             gaId={gaId}

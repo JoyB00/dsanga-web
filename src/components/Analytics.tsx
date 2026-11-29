@@ -172,6 +172,7 @@ export function Analytics({ gaId, locale, t, privacyHref }: Props) {
   return (
     <section
       aria-labelledby={titleId}
+      data-consent-banner
       className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4 pb-4 sm:px-6 sm:pb-6"
     >
       <div className="card pointer-events-auto mx-auto flex max-w-3xl flex-col gap-4 p-5 shadow-raised sm:flex-row sm:items-center sm:gap-6">

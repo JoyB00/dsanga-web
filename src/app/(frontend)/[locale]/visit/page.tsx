@@ -17,6 +17,7 @@ import { InfoCard, Panel } from '@/components/ui/InfoCard'
 import { WhatsAppButton, WhatsAppNotice } from '@/components/ui/WhatsAppButton'
 import { pageMetadata } from '@/lib/seo'
 import { temp } from '@/lib/verification'
+import { mapEmbedSrc } from '@/lib/mapEmbed'
 
 type Props = { params: Promise<{ locale: string }> }
 
@@ -79,10 +80,10 @@ export default async function VisitPage({ params }: Props) {
       <section className="relative z-10 -mt-14 md:-mt-20">
         <div className="container-content grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <div className="overflow-hidden rounded-media border-4 border-surface shadow-raised">
-            {settings?.mapEmbedUrl ? (
+            {mapEmbedSrc(settings?.mapEmbedUrl) ? (
               <iframe
                 title={t.visit.title}
-                src={settings.mapEmbedUrl}
+                src={mapEmbedSrc(settings?.mapEmbedUrl) ?? undefined}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 className="aspect-[4/3] w-full border-0"

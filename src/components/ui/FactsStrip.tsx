@@ -56,7 +56,7 @@ export function FactsStrip({
           <li
             key={name ?? i}
             className={cn(
-              'flex min-w-0 flex-col gap-1 bg-surface p-4 md:p-6',
+              'flex min-w-0 flex-col gap-1 bg-surface p-3 min-[360px]:p-4 md:p-6',
               odd && i === facts.length - 1 && 'col-span-2 lg:col-span-1',
             )}
           >
@@ -67,7 +67,9 @@ export function FactsStrip({
             <span
               className={cn(
                 'font-display leading-tight font-bold text-primary lining-nums',
-                compact ? 'text-[21px] md:text-[24px]' : 'text-[24px] md:text-[32px]',
+                compact
+                  ? 'text-[19px] min-[360px]:text-[21px] md:text-[24px]'
+                  : 'text-[22px] min-[360px]:text-[24px] md:text-[32px]',
               )}
             >
               {value}

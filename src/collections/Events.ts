@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { canEditContent } from '../access/roles'
-import { governanceFields } from '../fields/governance'
+import { governanceFields, publishStatusField } from '../fields/governance'
 import { readPrice, showPriceField } from '../fields/price'
 import { auditHooks } from '../hooks/auditLog'
 
@@ -11,7 +11,7 @@ export const Events: CollectionConfig = {
   admin: {
     group: 'Content',
     useAsTitle: 'title',
-    defaultColumns: ['title', 'category', 'startsAt', '_status', 'verified'],
+    defaultColumns: ['title', 'publishStatus', 'category', 'startsAt', 'verified'],
   },
   versions: { drafts: true, maxPerDoc: 25 },
   defaultSort: 'startsAt',
@@ -64,5 +64,6 @@ export const Events: CollectionConfig = {
     },
     showPriceField,
     ...governanceFields,
+    publishStatusField,
   ],
 }

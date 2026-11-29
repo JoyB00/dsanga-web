@@ -36,6 +36,8 @@ type Props = {
   className?: string
 }
 
+const VIA = / via WhatsApp$/
+
 /** WhatsApp CTA. Renders nothing until an official/test number is configured (F-03). */
 export function WhatsAppButton({
   number,
@@ -62,7 +64,17 @@ export function WhatsAppButton({
       className={cn(VARIANTS[variant], className)}
     >
       <WhatsAppIcon />
-      <span className={variant === 'floating' ? 'max-sm:sr-only' : undefined}>{label}</span>
+      <span className={variant === 'floating' ? 'max-sm:sr-only' : undefined}>
+        {/* Very small phones (< 360px): the icon already says WhatsApp; the words stay for screen readers. */}
+        {VIA.test(label) ? (
+          <>
+            {label.replace(VIA, '')}
+            <span className="max-[359px]:sr-only"> via WhatsApp</span>
+          </>
+        ) : (
+          label
+        )}
+      </span>
       {context && <span className="sr-only">: {context}</span>}
     </a>
   )

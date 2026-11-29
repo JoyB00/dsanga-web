@@ -207,6 +207,25 @@ test.describe('Contact form (F-14)', () => {
   })
 })
 
+test.describe('Welcome offer popup', () => {
+  test('stays away in automated browsers, so it never covers other tests', async ({ page }) => {
+    await page.goto(BASE)
+    await page.waitForTimeout(3600)
+    await expect(page.locator('dialog.welcome-offer[open]')).toHaveCount(0)
+  })
+
+  test('?offer-preview shows the newest offers; Esc closes it and it is remembered', async ({ page }) => {
+    await page.goto(`${BASE}/?offer-preview`)
+    const dialog = page.locator('dialog.welcome-offer[open]')
+    await expect(dialog).toBeVisible()
+    await expect(dialog.getByRole('heading', { level: 2 })).toBeVisible()
+    await expect(dialog.getByRole('link', { name: 'See all offers' })).toHaveAttribute('href', '/offers')
+    await page.keyboard.press('Escape')
+    await expect(dialog).toHaveCount(0)
+    expect(JSON.parse((await page.evaluate(() => localStorage.getItem('dsanga_offers_seen'))) ?? '[]').length).toBeGreaterThan(0)
+  })
+})
+
 test.describe('Scroll animation (once per page visit)', () => {
   const ANIMATED = 'main .reveal-children > *, main [data-stagger] > *'
   const state = (page: import('@playwright/test').Page) =>

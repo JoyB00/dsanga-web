@@ -37,7 +37,7 @@ export function WaveCard({
           media={image}
           placeholder={title}
           sizes="(min-width: 1024px) 25vw, 50vw"
-          className="aspect-square w-full sm:aspect-[4/5]"
+          className="aspect-square w-full @min-[14rem]:aspect-[4/5] @min-[30rem]:aspect-[4/3] @min-[48rem]:aspect-[21/9]"
         />
         <WaveEdge className="h-8 sm:h-12" />
       </div>

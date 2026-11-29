@@ -1,14 +1,14 @@
 import type { CollectionConfig } from 'payload'
 
 import { canEditContent } from '../access/roles'
-import { governanceFields } from '../fields/governance'
+import { governanceFields, publishStatusField } from '../fields/governance'
 import { auditHooks } from '../hooks/auditLog'
 
 /** F-10: FAQ managed by topic, shown on related pages and collected on Visit Us. */
 export const Faqs: CollectionConfig = {
   slug: 'faqs',
   labels: { singular: 'FAQ', plural: 'FAQs' },
-  admin: { group: 'Content', useAsTitle: 'question', defaultColumns: ['question', 'topic', 'order'] },
+  admin: { group: 'Content', useAsTitle: 'question', defaultColumns: ['question', 'publishStatus', 'topic', 'order'] },
   defaultSort: 'order',
   // Drafts so an FAQ can be written in one language first and published once both exist (F-08).
   versions: { drafts: true, maxPerDoc: 10 },
@@ -37,5 +37,6 @@ export const Faqs: CollectionConfig = {
     },
     { name: 'order', type: 'number', defaultValue: 0, admin: { position: 'sidebar' } },
     ...governanceFields,
+    publishStatusField,
   ],
 }

@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { canEditContent } from '../access/roles'
-import { governanceFields } from '../fields/governance'
+import { governanceFields, publishStatusField } from '../fields/governance'
 import { auditHooks } from '../hooks/auditLog'
 import { requireBothLocales } from '../hooks/requireBothLocales'
 
@@ -23,7 +23,7 @@ export type PageIntroKey = (typeof PAGE_INTRO_KEYS)[number]['value']
 export const PageIntros: CollectionConfig = {
   slug: 'page-intros',
   labels: { singular: 'Page header', plural: 'Page headers' },
-  admin: { group: 'Pages', useAsTitle: 'title', defaultColumns: ['title', 'page', '_status', 'updatedAt'] },
+  admin: { group: 'Pages', useAsTitle: 'title', defaultColumns: ['title', 'publishStatus', 'page', 'updatedAt'] },
   versions: { drafts: true, maxPerDoc: 20 },
   access: {
     read: ({ req }) => (req.user ? true : { _status: { equals: 'published' } }),
@@ -39,5 +39,6 @@ export const PageIntros: CollectionConfig = {
     { name: 'intro', type: 'textarea', localized: true },
     { name: 'heroImage', type: 'upload', relationTo: 'media' },
     ...governanceFields,
+    publishStatusField,
   ],
 }

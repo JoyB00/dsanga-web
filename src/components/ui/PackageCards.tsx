@@ -42,7 +42,7 @@ export function OfferPackageCard({
           placeholder={offer.title}
           size="hero"
           sizes="(min-width: 768px) 50vw, 100vw"
-          className="aspect-[2/1] w-full md:aspect-[16/9]"
+          className="aspect-[2/1] w-full md:aspect-[16/9] @min-[48rem]:aspect-[21/9]"
         />
         <WaveEdge className="h-8 md:h-14" />
         {saving && (
@@ -77,7 +77,7 @@ export function OfferPackageCard({
             <RichText data={offer.terms} className="pb-4 text-small" />
           </details>
         )}
-        <div className="mt-auto flex flex-wrap items-end justify-between gap-4 pt-3">
+        <div className="mt-auto flex flex-col gap-4 pt-3">
           {offer.price != null && (
             <p className="flex flex-col">
               {saving && (
@@ -95,7 +95,8 @@ export function OfferPackageCard({
               </span>
             </p>
           )}
-          <div className="flex flex-wrap gap-2 max-sm:w-full [&>*]:max-sm:flex-1">
+          {/* Under the price: side by side when both fit, otherwise one full-width row each. */}
+          <div className="flex flex-wrap gap-2 [&>*]:grow [&>*]:basis-56 sm:[&>*]:whitespace-nowrap">
             <WhatsAppButton
               number={whatsapp}
               locale={locale}
@@ -139,7 +140,9 @@ export function VenuePackageCard({
           placeholder={pkg.name}
           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 120px"
           className={
-            full ? 'aspect-[16/10] w-full' : 'size-full min-h-32 sm:aspect-[16/10] sm:h-auto'
+            full
+              ? 'aspect-[16/10] w-full @min-[40rem]:aspect-[21/9]'
+              : 'size-full min-h-32 sm:aspect-[16/10] sm:h-auto @min-[40rem]:aspect-[21/9]'
           }
         />
         <WaveEdge className={cn('h-9', !full && 'max-sm:hidden')} />
@@ -188,7 +191,7 @@ export function VenuePackageCard({
             locale={locale}
             topic={pkg.name}
             intent="quote"
-            label={t.cta.planEvent}
+            label={t.cta.planEventShort}
             context={pkg.name}
             className="mt-2 w-full"
           />

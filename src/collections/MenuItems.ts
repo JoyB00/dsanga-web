@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { canEditProducts } from '../access/roles'
-import { governanceFields } from '../fields/governance'
+import { governanceFields, publishStatusField } from '../fields/governance'
 import { readPrice, showPriceField } from '../fields/price'
 import { auditHooks } from '../hooks/auditLog'
 import { restrictPublish } from '../hooks/restrictPublish'
@@ -11,7 +11,7 @@ export const MenuItems: CollectionConfig = {
   admin: {
     group: 'Products',
     useAsTitle: 'name',
-    defaultColumns: ['name', 'category', 'price', 'featured', 'verified'],
+    defaultColumns: ['name', 'publishStatus', 'category', 'price', 'featured', 'verified'],
   },
   versions: { drafts: true, maxPerDoc: 25 },
   access: {
@@ -46,5 +46,6 @@ export const MenuItems: CollectionConfig = {
     { name: 'order', type: 'number', defaultValue: 0, admin: { position: 'sidebar' } },
     showPriceField,
     ...governanceFields,
+    publishStatusField,
   ],
 }

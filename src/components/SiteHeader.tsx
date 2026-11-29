@@ -99,7 +99,7 @@ export function SiteHeader({
       )}
       <div
         className={cn(
-          'glass mx-auto flex max-w-content items-center gap-6 rounded-[28px] py-2 pr-2 pl-5 transition-shadow md:pl-6',
+          'glass mx-auto flex max-w-content items-center gap-2 rounded-[28px] py-2 pr-2 pl-4 transition-shadow min-[360px]:gap-6 min-[360px]:pl-5 md:pl-6',
           scrolled || open
             ? 'shadow-[0_10px_30px_rgb(31_42_36/0.16)]'
             : 'shadow-[0_4px_16px_rgb(31_42_36/0.08)]',
@@ -107,7 +107,7 @@ export function SiteHeader({
       >
         <Link href={href('home', locale)} className="flex flex-col py-1 leading-tight no-underline">
           <span className="text-lg font-extrabold tracking-[0.08em] text-primary">D’SANGA</span>
-          <span className="text-[11px] font-bold tracking-[0.1em] whitespace-nowrap text-accent-text uppercase">
+          <span className="text-[10px] font-bold tracking-[0.06em] whitespace-nowrap text-accent-text uppercase min-[360px]:text-[11px] min-[360px]:tracking-[0.1em]">
             {brandTagline}
           </span>
         </Link>
@@ -116,7 +116,7 @@ export function SiteHeader({
           {MAIN_NAV.map((key) => link(key, 'desktop'))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex shrink-0 items-center gap-1">
           <LanguageSwitcher locale={locale} label={switchToLabel} />
           <button
             ref={button}

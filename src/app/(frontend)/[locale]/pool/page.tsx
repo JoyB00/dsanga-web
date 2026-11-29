@@ -135,7 +135,7 @@ export default async function PoolPage({ params }: Props) {
 
       {gallery.length >= 4 && (
         <Section className="!pb-0">
-          <PhotoMosaic photos={gallery} />
+          <PhotoMosaic photos={gallery} lightbox={t.gallery} />
         </Section>
       )}
 
