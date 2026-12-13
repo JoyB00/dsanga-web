@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { ArrowRight, CircleCheck } from 'lucide-react'
 import Link from 'next/link'
 
+import { CmsImage } from '@/components/ui/CmsImage'
 import { PhotoMosaic } from '@/components/ui/PhotoMosaic'
 import { RichText } from '@/components/ui/RichText'
 import { href, localeFromParams } from '@/i18n/config'
@@ -13,6 +14,7 @@ import { getAboutPage, getGalleryMedia, getHomePage } from '@/lib/queries'
 import { PageHero } from '@/components/ui/PageHero'
 import { Eyebrow, Section, SectionHeader } from '@/components/ui/Section'
 import { CtaBand } from '@/components/ui/CtaBand'
+import { NawaSanga } from '@/components/ui/NawaSanga'
 import { WhatsAppButton } from '@/components/ui/WhatsAppButton'
 import { pageMetadata } from '@/lib/seo'
 import { temp } from '@/lib/verification'
@@ -78,15 +80,31 @@ export default async function AboutPage({ params }: Props) {
       {/* Story: heading left, text right, "managed by" as a quote */}
       <Section id="story">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-          <div className="flex flex-col items-start gap-4">
+          <div className="flex flex-col items-start gap-4 lg:sticky lg:top-28 lg:self-start">
             <Eyebrow>{storyEyebrow}</Eyebrow>
             <h2 className="text-[34px] leading-[1.08] font-bold text-foreground md:text-[48px]">
               {about?.story?.title || t.about.storyTitle}
             </h2>
+            {about?.story?.image ? (
+              <figure className="relative mt-4 w-full lg:mt-6">
+                <CmsImage
+                  media={about.story.image}
+                  placeholder=""
+                  sizes="(min-width: 1024px) 40vw, 100vw"
+                  className="aspect-[4/3] w-full rounded-card shadow-raised sm:aspect-[16/10] lg:aspect-[4/5]"
+                />
+                {/* Nawa Sanga seal on the photo's corner */}
+                <span className="absolute -right-3 -bottom-6 flex size-24 items-center justify-center rounded-full bg-surface p-2.5 shadow-raised ring-1 ring-accent/30 sm:-right-5 lg:size-28">
+                  <NawaSanga className="size-full text-accent" />
+                </span>
+              </figure>
+            ) : (
+              <NawaSanga className="mt-6 hidden size-44 text-accent lg:block" />
+            )}
           </div>
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-8">
             {about?.story?.body ? (
-              <RichText data={about.story.body} className="max-w-[54ch] text-body-lg" />
+              <RichText data={about.story.body} className="about-story gap-5 text-body-lg" />
             ) : (
               <div className="flex max-w-[54ch] flex-col gap-4 text-body-lg text-muted-foreground">
                 {t.about.story.map((p) => (
@@ -139,7 +157,7 @@ export default async function AboutPage({ params }: Props) {
       </Section>
 
       {/* Values: the page's one dark section */}
-      <Section tone="dark" image={photos[4] ?? photos[0]}>
+      <Section tone="dark" image={photos[4] ?? photos[0]} fade="bottom">
         <SectionHeader
           dark
           eyebrow={about?.values?.eyebrow || t.about.valuesEyebrow}
@@ -164,6 +182,8 @@ export default async function AboutPage({ params }: Props) {
       <CtaBand
         showNotice={false}
         locale={locale}
+        image={home?.hero?.image ?? photos.at(-1) ?? about?.hero?.image}
+        fade="top"
         title={about?.cta?.title || t.about.ctaTitle}
         text={about?.cta?.text || t.about.ctaText}
       >

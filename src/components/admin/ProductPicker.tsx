@@ -8,9 +8,13 @@ import { formatRupiah } from '@/lib/format'
 
 const CATEGORY: Record<string, string> = {
   pool: 'Pool',
-  work: 'Work & Space',
+  swing: 'Bali Swing',
+  work: 'Space Event',
   activity: 'Aktivitas',
   event: 'Event',
+  'package-pool': 'Paket Pool',
+  'package-swing': 'Paket Bali Swing',
+  'package-space-event': 'Paket Space Event',
   venue: 'Paket tempat acara',
   offer: 'Promo',
 }

@@ -4,6 +4,7 @@ import type { Media } from '@/payload-types'
 import { cn } from '@/lib/cn'
 import { Breadcrumbs, type Crumb } from './Breadcrumbs'
 import { CmsImage } from './CmsImage'
+import { PhotoBackdrop } from './PhotoBackdrop'
 import { Eyebrow } from './Section'
 import { WaveEdge } from './WaveEdge'
 
@@ -18,6 +19,8 @@ type Props = {
   actions?: ReactNode
   /** Full-width photo. Without one the page gets the short gradient header (Contact, Privacy). */
   image?: Media | number | null
+  /** Photo behind the short header (no `image`), under a green shade like the closing band. */
+  backdrop?: Media | number | null
   /** Background of the section below, so the wave runs into it. */
   next?: keyof typeof NEXT
   /** F-15 staging marker, from temp(doc). */
@@ -36,6 +39,7 @@ export function PageHero({
   intro,
   actions,
   image,
+  backdrop,
   next = 'cream',
   ...marker
 }: Props) {
@@ -51,6 +55,7 @@ export function PageHero({
             : 'bg-linear-to-br from-primary via-primary-hover to-foreground',
         )}
       >
+        {!hasPhoto && backdrop && <PhotoBackdrop image={backdrop} shade="bg-primary-hover/80" />}
         {hasPhoto && (
           <div className="hero-settle absolute inset-0 -z-10">
             <CmsImage

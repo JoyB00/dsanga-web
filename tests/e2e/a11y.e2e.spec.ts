@@ -1,11 +1,11 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-import { href, locales, routes, type RouteKey } from '../../src/i18n/config'
+import { href, isHiddenRoute, locales, routes, type RouteKey } from '../../src/i18n/config'
 
 /** Spec §9 Aksesibilitas: WCAG 2.1 AA, checked automatically with axe on every page in both languages. */
 const BASE = 'http://localhost:3000'
-const PAGES = (Object.keys(routes) as RouteKey[]).flatMap((key) =>
+const PAGES = (Object.keys(routes) as RouteKey[]).filter((key) => !isHiddenRoute(key)).flatMap((key) =>
   locales.map((locale) => ({ key, locale, path: href(key, locale) })),
 )
 

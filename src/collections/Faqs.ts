@@ -29,9 +29,10 @@ export const Faqs: CollectionConfig = {
       options: [
         { value: 'general', label: 'General' },
         { value: 'pool', label: 'Pool & kids' },
-        { value: 'dining', label: 'Bistro & Coffee' },
-        { value: 'work', label: 'Work & Space' },
-        { value: 'events', label: 'Events' },
+        { value: 'dining', label: 'Coffee & Eatery' },
+        { value: 'swing', label: 'Bali Swing' },
+        { value: 'work', label: 'Work & Space (not shown)' },
+        { value: 'events', label: 'Events & Space Event' },
         { value: 'visit', label: 'Getting here' },
       ],
     },

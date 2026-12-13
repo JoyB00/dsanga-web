@@ -2,10 +2,10 @@ import { expect, test } from '@playwright/test'
 import { getPayload } from 'payload'
 
 import config from '../../src/payload.config.js'
-import { href, locales, routes, type Locale, type RouteKey } from '../../src/i18n/config'
+import { HIDDEN_ROUTES, href, isHiddenRoute, locales, MOVED_PATHS, routes, type Locale, type RouteKey } from '../../src/i18n/config'
 
 const BASE = 'http://localhost:3000'
-const PAGES = (Object.keys(routes) as RouteKey[]).flatMap((key) =>
+const PAGES = (Object.keys(routes) as RouteKey[]).filter((key) => !isHiddenRoute(key)).flatMap((key) =>
   locales.map((locale) => ({ key, locale, path: href(key, locale) })),
 )
 const other = (locale: Locale): Locale => (locale === 'en' ? 'id' : 'en')
@@ -38,10 +38,30 @@ test.describe('Every page, both languages (spec §3.1, F-08, §9 SEO)', () => {
 
 test.describe('Routing', () => {
   test('Indonesian slugs map to the same page and English slugs redirect', async ({ page }) => {
-    await page.goto(`${BASE}/id/dining`)
-    await expect(page).toHaveURL(/\/id\/bistro-coffee$/)
+    await page.goto(`${BASE}/id/tentang`)
+    await expect(page).toHaveURL(/\/id\/tentang$/)
+    await page.goto(`${BASE}/id/about`)
+    await expect(page).toHaveURL(/\/id\/tentang$/)
     await page.goto(`${BASE}/en/pool`)
     await expect(page).toHaveURL(/\/pool$/)
+  })
+
+  test('renamed pages (Dining, Work & Space) redirect to their new address', async ({ request }) => {
+    for (const [from, to] of MOVED_PATHS) {
+      const res = await request.get(BASE + from, { maxRedirects: 0 })
+      expect(res.status(), from).toBe(308)
+      expect(new URL(res.headers().location, BASE).pathname, from).toBe(to)
+    }
+  })
+
+  test('hidden pages (Activities, Offers) answer 404 and are not in the menu', async ({ page }) => {
+    for (const key of HIDDEN_ROUTES) {
+      for (const locale of locales) expect((await page.goto(BASE + href(key, locale)))?.status(), key).toBe(404)
+    }
+    await page.goto(BASE)
+    for (const key of HIDDEN_ROUTES) {
+      await expect(page.locator(`header a[href="${href(key, 'en')}"], footer a[href="${href(key, 'en')}"]`)).toHaveCount(0)
+    }
   })
 
   test('unknown pages return 404', async ({ page }) => {
@@ -55,16 +75,18 @@ test.describe('Routing', () => {
   })
 
   test('the language switcher keeps the page and remembers the choice', async ({ page, context }) => {
-    await page.goto(`${BASE}/dining`)
+    await page.goto(`${BASE}/about`)
     await page.locator('header a[hreflang="id"]').click()
-    await expect(page).toHaveURL(/\/id\/bistro-coffee$/)
+    await expect(page).toHaveURL(/\/id\/tentang$/)
     const cookie = (await context.cookies()).find((c) => c.name === 'NEXT_LOCALE')
     expect(cookie?.value).toBe('id')
   })
 
-  test('sitemap lists all pages in both languages; robots.txt is served', async ({ request }) => {
+  test('sitemap lists all pages and package pages in both languages; robots.txt is served', async ({ request }) => {
+    const payload = await getPayload({ config })
+    const { totalDocs: packages } = await payload.count({ collection: 'packages', where: { _status: { equals: 'published' } } })
     const sitemap = await (await request.get(`${BASE}/sitemap.xml`)).text()
-    expect(sitemap.match(/<url>/g)?.length).toBe(PAGES.length)
+    expect(sitemap.match(/<url>/g)?.length).toBe(PAGES.length + packages * locales.length)
     expect(sitemap).toContain('hreflang="x-default"')
     expect((await request.get(`${BASE}/robots.txt`)).status()).toBe(200)
   })
@@ -134,17 +156,23 @@ test.describe('Interactions', () => {
     await expect(catalog.locator('[aria-live]')).toHaveText(`${shown} experiences shown`)
   })
 
-  test('Home shows the active offers and venue packages, and the hero button leads there (layout v3)', async ({ page }) => {
+  test('Home shows the active offers and event packages, and the hero button leads there (layout v3)', async ({ page }) => {
     const payload = await getPayload({ config })
     const now = new Date().toISOString()
-    const offers = await payload.find({
-      collection: 'offers',
+    const offers = isHiddenRoute('offers')
+      ? { docs: [] }
+      : await payload.find({
+          collection: 'offers',
+          locale: 'en',
+          where: { and: [{ _status: { equals: 'published' } }, { validFrom: { less_than_equal: now } }, { validUntil: { greater_than_equal: now } }] },
+          sort: 'validUntil',
+          limit: 4,
+        })
+    const venues = await payload.find({
+      collection: 'packages',
       locale: 'en',
-      where: { and: [{ _status: { equals: 'published' } }, { validFrom: { less_than_equal: now } }, { validUntil: { greater_than_equal: now } }] },
-      sort: 'validUntil',
-      limit: 4,
+      where: { and: [{ _status: { equals: 'published' } }, { product: { equals: 'space-event' } }] },
     })
-    const venues = await payload.find({ collection: 'venue-packages', locale: 'en', where: { _status: { equals: 'published' } } })
     await page.goto(BASE)
     await page.getByRole('link', { name: 'See Packages' }).click()
     await expect(page).toHaveURL(/#packages$/)
@@ -163,7 +191,7 @@ test.describe('Interactions', () => {
   })
 
   test('menu tabs work with the arrow keys', async ({ page }) => {
-    await page.goto(`${BASE}/dining`)
+    await page.goto(`${BASE}/coffee-eatery`)
     const tabs = page.getByRole('tab')
     await tabs.first().focus()
     await page.keyboard.press('ArrowRight')
@@ -207,6 +235,50 @@ test.describe('Contact form (F-14)', () => {
   })
 })
 
+test.describe('Packages (Pool, Bali Swing, Space Event)', () => {
+  const published = async (product: 'pool' | 'swing' | 'space-event') => {
+    const payload = await getPayload({ config })
+    const { docs } = await payload.find({
+      collection: 'packages',
+      locale: 'en',
+      where: { and: [{ _status: { equals: 'published' } }, { product: { equals: product } }] },
+      sort: 'order',
+    })
+    return docs
+  }
+
+  test('Pool lists couple and pool packages; a card opens its detail page with a WhatsApp booking link', async ({ page }) => {
+    const packages = await published('pool')
+    test.skip(!packages.length, 'No pool packages')
+    await page.goto(`${BASE}/pool`)
+    for (const pkg of packages) await expect(page.getByRole('heading', { name: pkg.name, exact: true })).toBeVisible()
+    const first = packages[0]
+    await page.getByRole('link', { name: 'View package' }).first().click()
+    await expect(page).toHaveURL(new RegExp(`/pool/${first.slug}$`))
+    await expect(page.locator('h1')).toHaveText(first.name)
+    const book = page.getByRole('link', { name: /Book this package/ }).first()
+    await expect(book).toHaveAttribute('href', /wa\.me|whatsapp/)
+    for (const item of first.inclusions ?? []) await expect(page.locator('#included').getByText(item.label, { exact: true }).first()).toBeVisible()
+  })
+
+  test('Bali Swing and Space Event list their packages', async ({ page }) => {
+    for (const [product, path] of [['swing', '/swing'], ['space-event', '/space-event']] as const) {
+      const packages = await published(product)
+      await page.goto(BASE + path)
+      for (const pkg of packages) await expect(page.getByRole('heading', { name: pkg.name, exact: true })).toBeVisible()
+    }
+  })
+
+  test('detail pages switch language on the same package; unknown packages answer 404', async ({ page }) => {
+    const [pkg] = await published('swing')
+    test.skip(!pkg, 'No swing packages')
+    await page.goto(`${BASE}/swing/${pkg.slug}`)
+    await expect(page.locator('header a[hreflang="id"]')).toHaveAttribute('href', `/id/swing/${pkg.slug}`)
+    expect((await page.goto(`${BASE}/swing/no-such-package`))?.status()).toBe(404)
+    expect((await page.goto(`${BASE}/pool/${pkg.slug}`))?.status()).toBe(404)
+  })
+})
+
 test.describe('Welcome offer popup', () => {
   test('stays away in automated browsers, so it never covers other tests', async ({ page }) => {
     await page.goto(BASE)
@@ -214,7 +286,15 @@ test.describe('Welcome offer popup', () => {
     await expect(page.locator('dialog.welcome-offer[open]')).toHaveCount(0)
   })
 
+  test('is off while the Offers page is hidden', async ({ page }) => {
+    test.skip(!isHiddenRoute('offers'), 'Offers page is shown')
+    await page.goto(`${BASE}/?offer-preview`)
+    await page.waitForTimeout(3600)
+    await expect(page.locator('dialog.welcome-offer')).toHaveCount(0)
+  })
+
   test('?offer-preview shows the newest offers; Esc closes it and it is remembered', async ({ page }) => {
+    test.skip(isHiddenRoute('offers'), 'Offers page is hidden')
     await page.goto(`${BASE}/?offer-preview`)
     const dialog = page.locator('dialog.welcome-offer[open]')
     await expect(dialog).toBeVisible()

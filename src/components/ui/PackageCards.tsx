@@ -1,7 +1,7 @@
 import { ArrowRight, CalendarDays, ChevronDown, CircleCheck, Users } from 'lucide-react'
 import Link from 'next/link'
 
-import { href, type Locale } from '@/i18n/config'
+import { href, isHiddenRoute, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { cn } from '@/lib/cn'
 import { formatDate, formatRupiah } from '@/lib/format'
@@ -106,7 +106,7 @@ export function OfferPackageCard({
               context={offer.title}
               label={full ? t.cta.bookViaWhatsApp : t.home.packageAsk}
             />
-            {!full && (
+            {!full && !isHiddenRoute('offers') && (
               <Link href={href('offers', locale)} className="btn-outline">
                 {t.cta.viewDetails}
                 <span className="sr-only">: {offer.title}</span>

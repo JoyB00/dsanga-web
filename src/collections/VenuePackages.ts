@@ -6,10 +6,13 @@ import { readPrice, showPriceField } from '../fields/price'
 import { auditHooks } from '../hooks/auditLog'
 import { restrictPublish } from '../hooks/restrictPublish'
 
-/** Private event / venue hire packages on the Events page. */
+/**
+ * Former venue hire packages (Events page). Replaced by Space Event packages in Packages (Dec 2026);
+ * kept for existing orders and invoices, hidden from the menu.
+ */
 export const VenuePackages: CollectionConfig = {
   slug: 'venue-packages',
-  admin: { group: 'Content', useAsTitle: 'name', defaultColumns: ['name', 'publishStatus', 'capacity', 'priceFrom', 'verified'] },
+  admin: { group: 'Content', hidden: true, useAsTitle: 'name', defaultColumns: ['name', 'publishStatus', 'capacity', 'priceFrom', 'verified'] },
   versions: { drafts: true, maxPerDoc: 10 },
   access: {
     read: ({ req }) => (req.user ? true : { _status: { equals: 'published' } }),

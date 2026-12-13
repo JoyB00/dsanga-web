@@ -94,6 +94,7 @@ export function Section({
   tone = 'cream',
   label,
   image,
+  fade,
   className,
   reveal = true,
   children,
@@ -103,6 +104,8 @@ export function Section({
   tone?: Tone
   /** Photo behind a dark section (layout v3). */
   image?: Media | number | null
+  /** Fade the photo into solid green at one edge (when a photo band follows or precedes it). */
+  fade?: 'top' | 'bottom'
   /** Accessible name when the section has no visible heading. */
   label?: string
   className?: string
@@ -119,7 +122,7 @@ export function Section({
       aria-label={label}
       className={cn('scroll-mt-24 py-16 md:py-24', TONES[tone], className)}
     >
-      {tone === 'dark' && image && <PhotoBackdrop image={image} />}
+      {tone === 'dark' && image && <PhotoBackdrop image={image} fade={fade} />}
       {tone === 'dark' && !image && (
         <div
           aria-hidden="true"

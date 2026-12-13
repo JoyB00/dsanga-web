@@ -8,7 +8,7 @@ export const GALLERY_CATEGORIES = [
   { value: 'ambience', label: 'Ambience / Suasana' },
   { value: 'pool', label: 'Pool' },
   { value: 'dining', label: 'Dining' },
-  { value: 'work', label: 'Work & Space' },
+  { value: 'work', label: 'Space Event' },
   { value: 'activities', label: 'Activities / Aktivitas' },
   { value: 'events', label: 'Events' },
 ] as const

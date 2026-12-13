@@ -3,17 +3,23 @@ import {
   CalendarDays,
   Car,
   Clock,
+  Coffee,
+  Compass,
   House,
   Leaf,
   MapPin,
+  PartyPopper,
   Users,
+  Waves,
+  Wind,
   type LucideIcon,
 } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { HomeHero } from '@/components/home/HomeHero'
-import { OfferPackageCard, VenuePackageCard } from '@/components/ui/PackageCards'
+import { PackageCard } from '@/components/packages/PackageCard'
+import { OfferPackageCard } from '@/components/ui/PackageCards'
 import { PhotoMosaic } from '@/components/ui/PhotoMosaic'
 import { Catalog } from '@/components/ui/Catalog'
 import { CmsImage } from '@/components/ui/CmsImage'
@@ -25,7 +31,7 @@ import { Section, SectionHeader } from '@/components/ui/Section'
 import { WaveCard } from '@/components/ui/WaveCard'
 import { WhatsAppButton } from '@/components/ui/WhatsAppButton'
 import { LocalBusinessJsonLd } from '@/components/LocalBusinessJsonLd'
-import { href, isLocale, type Locale, type RouteKey } from '@/i18n/config'
+import { href, isHiddenRoute, isLocale, type Locale, type RouteKey } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { cn } from '@/lib/cn'
 import { formatDate, formatTime } from '@/lib/format'
@@ -38,14 +44,15 @@ import {
   getFaqs,
   getGalleryMedia,
   getHomePage,
+  getPackages,
   getUpcomingEvents,
-  getVenuePackages,
 } from '@/lib/queries'
 import { pageMetadata, SITE_NAME } from '@/lib/seo'
 import { temp } from '@/lib/verification'
 import type { Experience } from '@/payload-types'
 import { fillGrid } from '@/lib/fillGrid'
 import { mapEmbedSrc } from '@/lib/mapEmbed'
+import { lowestPrice } from '@/lib/packages'
 
 type Props = { params: Promise<{ locale: string }> }
 type ExpType = Experience['type']
@@ -55,13 +62,25 @@ const TARGETS: Record<string, { route: RouteKey; hash?: string }> = {
   pool: { route: 'pool' },
   dining: { route: 'dining' },
   coffee: { route: 'dining', hash: 'coffee' },
-  'work-space': { route: 'workSpace' },
+  swing: { route: 'swing' },
+  'space-event': { route: 'spaceEvent' },
 }
 const target = (exp: Experience) =>
   TARGETS[exp.key] ?? { route: 'activities' as const, hash: exp.key }
 
-/** Filter order in the experiences section. */
-const TYPES: ExpType[] = ['pool', 'dining', 'work', 'activity']
+/** Filter order in the experiences section; activities only while their page is shown. */
+/** Chip icon on each experience card. */
+const TYPE_ICON: Record<ExpType, LucideIcon> = {
+  pool: Waves,
+  dining: Coffee,
+  swing: Wind,
+  work: PartyPopper,
+  activity: Compass,
+}
+
+const TYPES: ExpType[] = (['pool', 'dining', 'swing', 'work', 'activity'] as ExpType[]).filter(
+  (type) => type !== 'activity' || !isHiddenRoute('activities'),
+)
 
 const resolve = async (params: Props['params']): Promise<Locale> => {
   const { locale } = await params
@@ -86,21 +105,33 @@ export default async function HomePage({ params }: Props) {
   const locale = await resolve(params)
   const t = getDictionary(locale)
 
-  const [home, settings, experiences, offers, venues, events, gallery, faqs] = await Promise.all([
+  const [home, settings, allExperiences, offers, venues, events, gallery, faqs, poolPackages] = await Promise.all([
     getHomePage(locale),
     getSiteSettings(locale).catch(() => null),
     getExperiences(locale),
-    getActiveOffers(locale, 4),
-    getVenuePackages(locale),
+    isHiddenRoute('offers') ? Promise.resolve([]) : getActiveOffers(locale, 4),
+    getPackages('space-event', locale),
     getUpcomingEvents(locale, 3),
     getGalleryMedia(locale, 8),
     getFaqs(locale, ['general']),
+    getPackages('pool', locale),
   ])
   const wa = settings?.whatsappNumber
+  // Experiences whose page is hidden (activities, for now) are left out of the cards.
+  const experiences = allExperiences.filter((exp) => TYPES.includes(exp.type))
+  // Photo behind the closing band ("Come for a swim…"): a pool shot, then any experience photo.
+  const poolExp = allExperiences.find((e) => e.type === 'pool')
+  const ctaImage =
+    asMedia(poolExp?.gallery).at(1) ??
+    poolExp?.heroImage ??
+    experiences.find((e) => e.heroImage)?.heroImage ??
+    gallery[0]
+  const spaceTitle = experiences.find((e) => e.key === 'space-event')?.title || t.nav.spaceEvent
   const typeLabel: Record<ExpType, string> = {
     pool: t.nav.pool,
     dining: t.dining.title,
-    work: t.nav.workSpace,
+    swing: t.nav.swing,
+    work: t.nav.spaceEvent,
     activity: t.nav.activities,
   }
 
@@ -119,8 +150,6 @@ export default async function HomePage({ params }: Props) {
   const whyItems = home?.whyVisit?.items ?? []
   const chosen = asMedia(home?.gallery?.photos)
   const photos = chosen.length >= 4 ? chosen : gallery
-  const poolPage = experiences.find((e) => e.key === 'pool')
-  const backdrop = asMedia(poolPage?.gallery).at(-1) ?? poolPage?.heroImage
   const collage = asMedia([home?.about?.image ?? null, ...(home?.about?.photos ?? [])]).slice(0, 3)
 
   return (
@@ -133,11 +162,59 @@ export default async function HomePage({ params }: Props) {
       />
 
       {/* 1 · Hero + facts */}
-      <HomeHero locale={locale} home={home} settings={settings} experiences={experiences} />
+      <HomeHero
+        locale={locale}
+        home={home}
+        settings={settings}
+        experiences={experiences}
+        pool={{
+          price: lowestPrice(poolPackages, locale),
+          names: poolPackages.filter((p) => p.group === 'couple').map((p) => p.name).join(' · '),
+        }}
+      />
 
-      {/* 2 · Packages — hidden when there are none; expired offers are never listed (F-13) */}
+      {/* 2 · What D’Sanga offers, right under the hero: every product at a glance, on a light background */}
+      <Section id="experiences" tone="cream">
+        <SectionHeader
+          eyebrow={home?.experiences?.eyebrow || t.home.experiencesEyebrow}
+          title={home?.experiences?.title || t.home.experiencesTitle}
+          intro={home?.experiences?.intro || t.home.experiencesIntro}
+        />
+        <Catalog
+          columns={{ base: 1, sm: 2, lg: 4 }}
+          gridClass="gap-5 sm:gap-6"
+          allLabel={t.catalog.all}
+          resultsLabel={t.catalog.results}
+          filters={TYPES.map((type) => ({ value: type, label: typeLabel[type] }))}
+          viewAll={isHiddenRoute('activities') ? undefined : { label: t.cta.viewAll, href: href('activities', locale) }}
+          items={experiences.map((exp, i) => {
+            const to = target(exp)
+            const TypeIcon = TYPE_ICON[exp.type]
+            return {
+              id: exp.id,
+              type: exp.type,
+              node: (
+                <WaveCard
+                  {...temp(exp)}
+                  href={href(to.route, locale, to.hash)}
+                  image={exp.heroImage}
+                  title={exp.title}
+                  text={exp.cardTag || exp.tagline}
+                  badge={exp.availability === 'coming-soon' ? t.status.comingSoon : undefined}
+                  index={i}
+                  kicker={typeLabel[exp.type]}
+                  icon={<TypeIcon strokeWidth={2} />}
+                  cta={t.cta.exploreShort}
+                />
+              ),
+            }
+          })}
+        />
+      </Section>
+
+      {/* 3 · Packages — hidden when there are none; expired offers are never listed (F-13) */}
       {offers.length + venues.length > 0 && (
-        <Section id="packages">
+        <Section id="packages" tone="white">
           <SectionHeader
             eyebrow={home?.packages?.eyebrow || t.home.packagesEyebrow}
             title={home?.packages?.title || t.home.packagesTitle}
@@ -160,7 +237,7 @@ export default async function HomePage({ params }: Props) {
               <ul data-stagger className={cn(fillGrid(venues.length, { sm: 2, lg: 3 }).grid, 'gap-4 sm:gap-6')}>
                 {venues.map((pkg, i) => (
                   <li key={pkg.id} className={cn('@container', fillGrid(venues.length, { sm: 2, lg: 3 }).item(i))}>
-                    <VenuePackageCard pkg={pkg} locale={locale} />
+                    <PackageCard pkg={pkg} locale={locale} whatsapp={wa} topic={spaceTitle} />
                   </li>
                 ))}
               </ul>
@@ -169,7 +246,7 @@ export default async function HomePage({ params }: Props) {
         </Section>
       )}
 
-      {/* 3 · Photo mosaic — shown once there are at least four photos */}
+      {/* 4 · Photo mosaic — shown once there are at least four photos */}
       {photos.length >= 4 && (
         <Section tone="alt">
           <SectionHeader
@@ -186,43 +263,6 @@ export default async function HomePage({ params }: Props) {
           <PhotoMosaic photos={photos} lightbox={t.gallery} />
         </Section>
       )}
-
-      {/* 4 · Experiences with filters, over a photo (the page's one dark section) */}
-      <Section id="experiences" tone="dark" image={backdrop}>
-        <SectionHeader
-          dark
-          eyebrow={home?.experiences?.eyebrow || t.home.experiencesEyebrow}
-          title={home?.experiences?.title || t.home.experiencesTitle}
-          intro={home?.experiences?.intro || t.home.experiencesIntro}
-        />
-        <Catalog
-          dark
-          columns={{ base: 2, sm: 2, lg: 4 }}
-          gridClass="gap-3 sm:gap-6"
-          allLabel={t.catalog.all}
-          resultsLabel={t.catalog.results}
-          mobileLimit={4}
-          filters={TYPES.map((type) => ({ value: type, label: typeLabel[type] }))}
-          viewAll={{ label: t.cta.viewAll, href: href('activities', locale) }}
-          items={experiences.map((exp) => {
-            const to = target(exp)
-            return {
-              id: exp.id,
-              type: exp.type,
-              node: (
-                <WaveCard
-                  {...temp(exp)}
-                  href={href(to.route, locale, to.hash)}
-                  image={exp.heroImage}
-                  title={exp.title}
-                  text={exp.cardTag || exp.tagline}
-                  badge={exp.availability === 'coming-soon' ? t.status.comingSoon : undefined}
-                />
-              ),
-            }
-          })}
-        />
-      </Section>
 
       {/* 5 · About: text + photo collage, values in one row */}
       <Section tone="soft">
@@ -464,7 +504,7 @@ export default async function HomePage({ params }: Props) {
       <CtaBand
         locale={locale}
         showNotice={false}
-        image={experiences.find((e) => e.key === 'gathering')?.heroImage}
+        image={ctaImage}
         eyebrow={home?.cta?.eyebrow || t.home.ctaEyebrow}
         title={home?.cta?.title || t.home.ctaTitle}
         text={home?.cta?.text || t.home.ctaText}

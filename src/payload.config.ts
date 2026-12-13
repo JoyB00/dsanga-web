@@ -22,6 +22,7 @@ import { Orders } from './collections/Orders'
 import { PageIntros } from './collections/PageIntros'
 import { Users } from './collections/Users'
 import { VenuePackages } from './collections/VenuePackages'
+import { Packages } from './collections/Packages'
 import { AboutPage } from './globals/AboutPage'
 import { HomePage } from './globals/HomePage'
 import { InvoiceSettings } from './globals/InvoiceSettings'
@@ -59,6 +60,7 @@ const contentCollections = [
   withBilingualPublish(MenuItems, ['name']),
   withBilingualPublish(Events, ['title']),
   withBilingualPublish(Offers, ['title']),
+  withBilingualPublish(Packages, ['name', 'inclusions.*.label']),
   withBilingualPublish(VenuePackages, ['name', 'inclusions.*.label']),
   withBilingualPublish(Faqs, ['question', 'answer']),
   PageIntros,

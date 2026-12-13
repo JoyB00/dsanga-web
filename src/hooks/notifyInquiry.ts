@@ -11,8 +11,8 @@ import type { Inquiry } from '../payload-types'
 const TOPICS: Record<string, [string, string]> = {
   general: ['General question', 'Pertanyaan umum'],
   pool: ['Pool', 'Pool'],
-  dining: ['Bistro & Coffee', 'Bistro & Coffee'],
-  work: ['Work & Space', 'Work & Space'],
+  dining: ['Coffee & Eatery', 'Coffee & Eatery'],
+  work: ['Space Event', 'Space Event'],
   events: ['Events', 'Events'],
   other: ['Other', 'Lainnya'],
 }

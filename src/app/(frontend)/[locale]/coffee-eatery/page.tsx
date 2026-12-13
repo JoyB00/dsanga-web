@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * Bistro & Coffee (spec-layout-v2 §6.2): highlights over the hero edge, favourites as photo cards with the
+ * Coffee & Eatery (formerly Bistro & Coffee, spec-layout-v2 §6.2): highlights over the hero edge, favourites as photo cards with the
  * price below (not over the photo, so prices stay easy to read), menu tabs, coffee on dark, ambience, CTA.
  */
 export default async function DiningPage({ params }: Props) {

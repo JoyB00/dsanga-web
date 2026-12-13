@@ -43,7 +43,7 @@ export const priceListEndpoint: Endpoint = {
         where: { and: [live, { availability: { equals: 'available' } }, { type: { not_equals: 'dining' } }] },
         sort: 'order',
       }),
-      payload.find({ collection: 'venue-packages', ...base, where: live, sort: 'order' }),
+      payload.find({ collection: 'packages', ...base, where: live, sort: 'order' }),
       payload.find({
         collection: 'offers',
         ...base,
@@ -78,7 +78,9 @@ export const priceListEndpoint: Endpoint = {
         }
       })
     }
-    for (const pkg of packages.docs) add(`venue-packages-${pkg.id}`, 'venue', pkg.name, '', pkg.priceFrom)
+    for (const pkg of packages.docs) {
+      add(`packages-${pkg.id}`, `package-${pkg.product}`, pkg.name, cleanUnit(pkg.priceUnit), pkg.price)
+    }
     for (const offer of offers.docs) add(`offers-${offer.id}`, 'offer', offer.title, cleanUnit(offer.priceUnit), offer.price)
     for (const event of events.docs) {
       // Words without an amount ("Free") count as 0, like the price rows above.

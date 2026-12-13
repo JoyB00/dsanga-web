@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 import { Clock, Ticket } from 'lucide-react'
 import Link from 'next/link'
 
 import { AvailabilityBadge } from '@/components/ui/AvailabilityBadge'
 import { CmsImage } from '@/components/ui/CmsImage'
 import { RichText } from '@/components/ui/RichText'
-import { href, localeFromParams } from '@/i18n/config'
+import { href, isHiddenRoute, localeFromParams } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { cn } from '@/lib/cn'
 import { getPageHead } from '@/lib/pageHead'
@@ -38,6 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /** Activities (spec-layout-v2 §6.2): filterable photo-card catalog, then one detail block per activity. */
 export default async function ActivitiesPage({ params }: Props) {
+  if (isHiddenRoute('activities')) notFound()
   const locale = await localeFromParams(params)
   const t = getDictionary(locale)
   const head = await getPageHead('activities', locale)

@@ -217,6 +217,31 @@ a.group:active {
   transform: scale(1.04);
 }
 
+/* Experience cards (WaveCard): lift on hover with one soft curve for the card, shadow and photo zoom.
+   Listed here because the a.group rule above (unlayered) would otherwise drop the translate transition. */
+a.lift-card {
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.22);
+  transition:
+    translate 550ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 550ms cubic-bezier(0.22, 1, 0.36, 1),
+    scale 150ms ease;
+}
+a.lift-card .zoom-media img {
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  a.lift-card:hover {
+    translate: 0 -6px;
+    box-shadow: 0 24px 48px rgb(0 0 0 / 0.28);
+  }
+  a.lift-card:hover .zoom-media img {
+    transform: scale(1.06);
+  }
+}
+a.lift-card:focus-visible {
+  box-shadow: 0 24px 48px rgb(0 0 0 / 0.28);
+}
+
 /* ── Layout v3 (docs/spec-layout-v3.md) ─────────────────────────────────────── */
 /* Only the text area is shaded, so the hero photo keeps its colours. The top band keeps the header readable. */
 .hero-shade {
@@ -448,4 +473,135 @@ html:has(.welcome-offer[open]) {
 }
 html:lang(id) [data-unverified]::after {
   content: 'Data sementara';
+}
+
+/* About → "Our story" (CMS rich text): lead paragraph with a drop cap, highlighted names, and the
+   list of experiences shown as numbered cards. Each card: bold name, line break, description. */
+.about-story {
+  counter-reset: experience;
+}
+.about-story > p {
+  max-width: 60ch;
+}
+.about-story > p:first-child {
+  font-size: 1.1875rem;
+  line-height: 1.7;
+  color: var(--color-foreground);
+}
+.about-story > p:first-child::first-letter {
+  float: left;
+  margin: 0.32rem 0.6rem 0 0;
+  font-family: var(--font-display);
+  font-size: 4.6rem;
+  font-weight: 700;
+  line-height: 0.8;
+  color: var(--color-primary);
+}
+.about-story strong {
+  font-weight: 700;
+  color: var(--color-primary);
+}
+.about-story > ul {
+  display: grid;
+  gap: 1rem;
+  margin-top: 0.75rem;
+  list-style: none;
+}
+@media (min-width: 40rem) {
+  .about-story > ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.about-story > ul > li {
+  counter-increment: experience;
+  position: relative;
+  margin: 0;
+  padding: 1.25rem 1.25rem 1.25rem 1.5rem;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 30%, transparent);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  transition: box-shadow 200ms, transform 200ms;
+}
+.about-story > ul > li::before {
+  content: counter(experience, decimal-leading-zero);
+  display: block;
+  font-variant-numeric: lining-nums;
+  margin-bottom: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-accent);
+}
+/* gold bar on the left edge */
+.about-story > ul > li::after {
+  content: '';
+  position: absolute;
+  inset: 1.25rem auto 1.25rem 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--color-accent);
+}
+.about-story > ul > li strong {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  color: var(--color-foreground);
+}
+.about-story > ul > li br {
+  display: none;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .about-story > ul > li:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-raised);
+  }
+}
+
+/* Package tiers (Pool couple packages): metal chip, and a thin metal line on top of the card. */
+.tier-bronze {
+  --tier-from: #9a6332;
+  --tier-via: #e7b98a;
+  --tier-to: #8a5528;
+  --tier-ink: #3d2410;
+}
+.tier-silver {
+  --tier-from: #8d9399;
+  --tier-via: #f1f3f5;
+  --tier-to: #7d838a;
+  --tier-ink: #2b3036;
+}
+.tier-gold {
+  --tier-from: #a87a1f;
+  --tier-via: #f6dc8c;
+  --tier-to: #9c6f16;
+  --tier-ink: #3f2c05;
+}
+.tier-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 9999px;
+  padding: 0.3rem 0.8rem;
+  background: linear-gradient(115deg, var(--tier-from), var(--tier-via) 48%, var(--tier-to));
+  color: var(--tier-ink);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  box-shadow:
+    0 6px 16px rgb(0 0 0 / 0.18),
+    inset 0 1px 0 rgb(255 255 255 / 0.55);
+}
+.tier-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 4px;
+  background: linear-gradient(90deg, var(--tier-from), var(--tier-via), var(--tier-to));
 }

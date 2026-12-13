@@ -17,9 +17,9 @@ const OG_LOCALE: Record<Locale, string> = { en: 'en_US', id: 'id_ID' }
 const DEFAULT_OG_IMAGE = { url: '/og-default.jpg', width: 1200, height: 630 }
 
 /** hreflang alternates for a page: en, id and x-default (→ English), spec §9 SEO dasar. */
-export const languageAlternates = (key: RouteKey) => ({
-  ...Object.fromEntries(locales.map((l) => [l, href(key, l)])),
-  'x-default': href(key, 'en'),
+export const languageAlternates = (key: RouteKey, sub?: string) => ({
+  ...Object.fromEntries(locales.map((l) => [l, href(key, l, undefined, sub)])),
+  'x-default': href(key, 'en', undefined, sub),
 })
 
 const ogImage = (image: unknown, fallbackAlt: string) => {
@@ -41,6 +41,8 @@ const ogImage = (image: unknown, fallbackAlt: string) => {
 
 type PageMeta = {
   key: RouteKey
+  /** Path below the page, e.g. a package slug (/pool/gold-couple). */
+  sub?: string
   locale: Locale
   title: string
   description?: string | null
@@ -50,15 +52,15 @@ type PageMeta = {
 }
 
 /** Title, description, canonical, hreflang, Open Graph and Twitter card for one page in one language. */
-export function pageMetadata({ key, locale, title, description, image, absoluteTitle }: PageMeta): Metadata {
+export function pageMetadata({ key, sub, locale, title, description, image, absoluteTitle }: PageMeta): Metadata {
   const fullTitle = absoluteTitle ? title : `${title} — D’Sanga`
-  const url = href(key, locale)
+  const url = href(key, locale, undefined, sub)
   const desc = description?.trim() || undefined
   const img = ogImage(image, title)
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description: desc,
-    alternates: { canonical: url, languages: languageAlternates(key) },
+    alternates: { canonical: url, languages: languageAlternates(key, sub) },
     openGraph: {
       type: 'website',
       siteName: SITE_NAME,

@@ -7,7 +7,8 @@ import { auditHooks } from '../hooks/auditLog'
 import { restrictPublish } from '../hooks/restrictPublish'
 
 /**
- * Pool, Bistro & Coffee, Work & Space and each activity (F-02 product management).
+ * Pool, Coffee & Eatery, Bali Swing, Space Event and each activity (F-02 product management).
+ * Their packages live in the Packages collection.
  * Status drives the "Coming Soon" label and hides items from the public site.
  */
 export const Experiences: CollectionConfig = {
@@ -43,7 +44,7 @@ export const Experiences: CollectionConfig = {
       index: true,
       admin: {
         position: 'sidebar',
-        description: 'Stable id used by the site, e.g. pool, dining, coffee, work-space, playground, wellness.',
+        description: 'Stable id used by the site, e.g. pool, dining, coffee, swing, space-event, playground.',
       },
     },
     {
@@ -52,8 +53,10 @@ export const Experiences: CollectionConfig = {
       required: true,
       options: [
         { value: 'pool', label: 'Pool' },
-        { value: 'dining', label: 'Bistro & Coffee' },
-        { value: 'work', label: 'Work & Space' },
+        { value: 'dining', label: 'Coffee & Eatery' },
+        { value: 'swing', label: 'Bali Swing' },
+        // Value kept from "Work & Space" so existing records stay valid.
+        { value: 'work', label: 'Space Event' },
         { value: 'activity', label: 'Activity' },
       ],
       admin: { position: 'sidebar' },

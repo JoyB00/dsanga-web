@@ -19,8 +19,9 @@ export const routes = {
   home: { en: '', id: '' },
   about: { en: 'about', id: 'tentang' },
   pool: { en: 'pool', id: 'pool' },
-  dining: { en: 'dining', id: 'bistro-coffee' },
-  workSpace: { en: 'work-space', id: 'work-space' },
+  dining: { en: 'coffee-eatery', id: 'coffee-eatery' },
+  swing: { en: 'swing', id: 'swing' },
+  spaceEvent: { en: 'space-event', id: 'space-event' },
   activities: { en: 'activities', id: 'aktivitas' },
   events: { en: 'events', id: 'events' },
   offers: { en: 'offers', id: 'promo' },
@@ -32,11 +33,27 @@ export const routes = {
 
 export type RouteKey = keyof typeof routes
 
+/**
+ * Pages switched off for now (Dec 2026: Activities and Offers are not used yet). They are left out of
+ * the menus, the footer and the sitemap, and answer 404. Remove a key here to bring the page back.
+ */
+export const HIDDEN_ROUTES: readonly RouteKey[] = ['activities', 'offers']
+export const isHiddenRoute = (key: RouteKey) => HIDDEN_ROUTES.includes(key)
+
+/** Old public URLs that moved (Dec 2026), as [from, to]; next.config turns them into redirects. */
+export const MOVED_PATHS: [string, string][] = [
+  ['/dining', '/coffee-eatery'],
+  ['/id/bistro-coffee', '/id/coffee-eatery'],
+  ['/id/dining', '/id/coffee-eatery'],
+  ['/work-space', '/space-event'],
+  ['/id/work-space', '/id/space-event'],
+]
+
 export const routeKeyForSlug = (locale: Locale, slug: string): RouteKey | undefined =>
   (Object.keys(routes) as RouteKey[]).find((key) => routes[key][locale] === slug)
 
 /**
- * Which page a pathname points to. Accepts public URLs (/pool, /id/bistro-coffee) and the
+ * Which page a pathname points to. Accepts public URLs (/pool, /id/coffee-eatery) and the
  * internal rewritten form (/en/pool, /id/dining), so it works wherever the path comes from.
  */
 export const routeKeyFromPathname = (pathname: string): RouteKey => {
@@ -46,9 +63,19 @@ export const routeKeyFromPathname = (pathname: string): RouteKey => {
   return routeKeyForSlug('id', slug) ?? routeKeyForSlug('en', slug) ?? 'home'
 }
 
-/** Public href for a page in a language: English has no prefix, Indonesian lives under /id. */
-export const href = (key: RouteKey, locale: Locale, hash?: string): string => {
-  const slug = routes[key][locale]
+/** Path below the page in a pathname, e.g. "gold-couple" in /id/pool/gold-couple ('' when none). */
+export const subPathFromPathname = (pathname: string): string => {
+  const segments = pathname.split('/').filter(Boolean)
+  const prefixed = segments[0] === 'id' || segments[0] === 'en'
+  return segments.slice(prefixed ? 2 : 1).join('/')
+}
+
+/**
+ * Public href for a page in a language: English has no prefix, Indonesian lives under /id.
+ * `sub` adds a path below the page, e.g. a package: href('pool', 'id', undefined, 'gold-couple').
+ */
+export const href = (key: RouteKey, locale: Locale, hash?: string, sub?: string): string => {
+  const slug = [routes[key][locale], sub].filter(Boolean).join('/')
   const base = locale === defaultLocale ? `/${slug}` : `/id${slug ? `/${slug}` : ''}`
   return hash ? `${base}#${hash}` : base
 }

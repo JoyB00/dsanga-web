@@ -3,15 +3,15 @@ import { ArrowRight, Clock, MapPin, Users } from 'lucide-react'
 import Link from 'next/link'
 
 import { CmsImage } from '@/components/ui/CmsImage'
-import { VenuePackageCard } from '@/components/ui/PackageCards'
+import { PackageList } from '@/components/packages/PackageList'
 import { WavePhoto } from '@/components/ui/WavePhoto'
-import { href, localeFromParams } from '@/i18n/config'
+import { href, isHiddenRoute, localeFromParams } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { cn } from '@/lib/cn'
 import { formatDate, formatTime } from '@/lib/format'
 import { getPageHead } from '@/lib/pageHead'
 import { getSiteSettings } from '@/lib/payload'
-import { getPastEvents, getUpcomingEvents, getVenuePackages } from '@/lib/queries'
+import { getPackages, getPastEvents, getUpcomingEvents } from '@/lib/queries'
 import { PageHero } from '@/components/ui/PageHero'
 import { Section, SectionHeader } from '@/components/ui/Section'
 import { Panel } from '@/components/ui/InfoCard'
@@ -47,7 +47,7 @@ export default async function EventsPage({ params }: Props) {
   const [upcoming, past, packages, settings] = await Promise.all([
     getUpcomingEvents(locale, 20),
     getPastEvents(locale, 8),
-    getVenuePackages(locale),
+    getPackages('space-event', locale),
     getSiteSettings(locale).catch(() => null),
   ])
   const wa = settings?.whatsappNumber
@@ -84,10 +84,12 @@ export default async function EventsPage({ params }: Props) {
           eyebrow={t.events.upcomingEyebrow}
           title={t.events.upcomingTitle}
           action={
-            <Link href={href('offers', locale)} className="btn-outline">
-              {t.events.offersLink}
-              <ArrowRight className="size-5" aria-hidden="true" />
-            </Link>
+            isHiddenRoute('offers') ? undefined : (
+              <Link href={href('offers', locale)} className="btn-outline">
+                {t.events.offersLink}
+                <ArrowRight className="size-5" aria-hidden="true" />
+              </Link>
+            )
           }
         />
         {upcoming.length === 0 ? (
@@ -181,14 +183,21 @@ export default async function EventsPage({ params }: Props) {
             title={t.events.privateTitle}
             intro={t.events.privateText}
           />
-          <ul data-stagger className="grid grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] gap-5">
-            {packages.map((pkg) => (
-              <li key={pkg.id}>
-                <VenuePackageCard pkg={pkg} locale={locale} whatsapp={wa} full />
-              </li>
-            ))}
-          </ul>
-          <WhatsAppNotice locale={locale} dark className="self-center" />
+          {/* Space Event packages, each with its own detail page */}
+          <PackageList
+            packages={packages}
+            locale={locale}
+            whatsapp={wa}
+            topic={t.nav.spaceEvent}
+            max={packages.length === 4 ? 2 : 3}
+          />
+          <div className="flex flex-col items-center gap-4">
+            <Link href={href('spaceEvent', locale)} className="btn-gold">
+              {t.nav.spaceEvent}
+              <ArrowRight className="size-5" aria-hidden="true" />
+            </Link>
+            <WhatsAppNotice locale={locale} dark />
+          </div>
         </Section>
       )}
 

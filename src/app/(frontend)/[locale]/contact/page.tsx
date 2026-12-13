@@ -8,6 +8,7 @@ import { href, localeFromParams } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { getPageHead } from '@/lib/pageHead'
 import { getSiteSettings } from '@/lib/payload'
+import { getGalleryMedia } from '@/lib/queries'
 import { whatsappUrl } from '@/lib/whatsapp'
 
 const displayNumber = (digits: string) =>
@@ -39,6 +40,7 @@ export default async function ContactPage({ params }: Props) {
   const t = getDictionary(locale)
   const head = await getPageHead('contact', locale)
   const settings = await getSiteSettings(locale).catch(() => null)
+  const photos = await getGalleryMedia(locale, 4)
 
   const waDigits = (settings?.whatsappNumber ?? '').replace(/\D/g, '')
   const wa = whatsappUrl(waDigits, locale)
@@ -57,6 +59,7 @@ export default async function ContactPage({ params }: Props) {
         title={head.title}
         tagline={head.tagline}
         intro={head.intro}
+        backdrop={head.image ?? photos[3] ?? photos[0]}
       />
 
       <Section tone="cream">

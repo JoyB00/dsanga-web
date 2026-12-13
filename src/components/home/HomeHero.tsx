@@ -18,7 +18,12 @@ const splitTitle = (title: string, accent?: string | null): [string, string] => 
 }
 
 /** Facts come from Site settings and Experiences only; a fact without data is left out. */
-function getFacts(locale: Locale, settings: SiteSetting | null, experiences: Experience[]): Fact[] {
+function getFacts(
+  locale: Locale,
+  settings: SiteSetting | null,
+  experiences: Experience[],
+  pool?: { price: string; names: string },
+): Fact[] {
   const t = getDictionary(locale)
   const facts: Fact[] = []
   const hours = settings?.openingHours?.[0]
@@ -34,7 +39,10 @@ function getFacts(locale: Locale, settings: SiteSetting | null, experiences: Exp
     })
   const ticket = experiences.find((e) => e.key === 'pool')?.prices?.[0]
   const ticketPrice = ticket && priceText(ticket, 'weekday', locale)
-  if (ticketPrice)
+  // Pool packages (Dec 2026) replace the old ticket rows when there are any.
+  if (pool?.price)
+    facts.push({ icon: Ticket, label: t.home.factTicket, value: pool.price, note: pool.names })
+  else if (ticketPrice)
     facts.push({
       icon: Ticket,
       label: t.home.factTicket,
@@ -64,11 +72,14 @@ export function HomeHero({
   home,
   settings,
   experiences,
+  pool,
 }: {
   locale: Locale
   home: HomePage | null
   settings: SiteSetting | null
   experiences: Experience[]
+  /** Lowest pool package price and the package names. */
+  pool?: { price: string; names: string }
 }) {
   const t = getDictionary(locale)
   const [titleMain, titleAccent] = splitTitle(
@@ -77,7 +88,7 @@ export function HomeHero({
   )
   const line =
     (home?.hero ? home.hero.tagline : t.home.tagline) || home?.hero?.intro || t.home.intro
-  const facts = getFacts(locale, settings, experiences)
+  const facts = getFacts(locale, settings, experiences, pool)
 
   return (
     <>

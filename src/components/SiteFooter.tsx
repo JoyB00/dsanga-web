@@ -2,7 +2,7 @@ import { Mail, MapPin } from 'lucide-react'
 import Link from 'next/link'
 
 import type { SiteSetting } from '../payload-types'
-import { href, type Locale, type RouteKey } from '../i18n/config'
+import { href, isHiddenRoute, type Locale, type RouteKey } from '../i18n/config'
 import { getDictionary } from '../i18n/dictionaries'
 import { whatsappUrl } from '../lib/whatsapp'
 import { CookieSettingsButton } from './Analytics'
@@ -10,7 +10,7 @@ import { WhatsAppIcon } from './WhatsAppIcon'
 import { temp } from '@/lib/verification'
 
 const COLUMNS: { key: 'explore' | 'information'; pages: RouteKey[] }[] = [
-  { key: 'explore', pages: ['home', 'pool', 'dining', 'workSpace', 'activities', 'events'] },
+  { key: 'explore', pages: ['home', 'pool', 'dining', 'swing', 'spaceEvent', 'events', 'activities'] },
   { key: 'information', pages: ['about', 'gallery', 'offers', 'visit', 'contact', 'privacy'] },
 ]
 
@@ -86,7 +86,7 @@ export function SiteFooter({ locale, settings, description, analyticsEnabled }: 
               {t.footer[col.key]}
             </h2>
             <ul className="flex flex-col lg:gap-1">
-              {col.pages.map((key) => (
+              {col.pages.filter((key) => !isHiddenRoute(key)).map((key) => (
                 <li key={key}>
                   <Link
                     href={href(key, locale)}

@@ -5,22 +5,14 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
-import { href, routeKeyFromPathname, type Locale, type RouteKey } from '../i18n/config'
+import { href, isHiddenRoute, routeKeyFromPathname, type Locale, type RouteKey } from '../i18n/config'
 import { cn } from '../lib/cn'
 import { LanguageSwitcher } from './LanguageSwitcher'
 
-// Nine items need 1200 px in Indonesian; below that the menu button is used.
-const MAIN_NAV: RouteKey[] = [
-  'home',
-  'about',
-  'pool',
-  'dining',
-  'workSpace',
-  'activities',
-  'events',
-  'offers',
-  'visit',
-]
+// Eight items fit from 1200 px in Indonesian; below that the menu button is used.
+const MAIN_NAV: RouteKey[] = (
+  ['home', 'about', 'pool', 'dining', 'swing', 'spaceEvent', 'events', 'visit'] as RouteKey[]
+).filter((key) => !isHiddenRoute(key))
 /** The mobile panel adds Gallery and Contact (spec §3.2). */
 const MOBILE_EXTRA: RouteKey[] = ['gallery', 'contact']
 

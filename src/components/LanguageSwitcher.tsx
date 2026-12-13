@@ -3,13 +3,14 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
-import { href, routeKeyFromPathname, type Locale } from '../i18n/config'
+import { href, routeKeyFromPathname, subPathFromPathname, type Locale } from '../i18n/config'
 
 /** Switches to the same page in the other language (spec §3.2). Remembers the choice in a cookie. */
 export function LanguageSwitcher({ locale, label }: { locale: Locale; label: string }) {
   const pathname = usePathname() ?? '/'
   const target: Locale = locale === 'en' ? 'id' : 'en'
-  const to = href(routeKeyFromPathname(pathname), target)
+  // Package slugs are the same in both languages, so a detail page switches to its own translation.
+  const to = href(routeKeyFromPathname(pathname), target, undefined, subPathFromPathname(pathname) || undefined)
 
   return (
     <div className="flex items-center gap-1 text-small">

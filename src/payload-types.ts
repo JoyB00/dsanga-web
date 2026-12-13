@@ -71,6 +71,7 @@ export interface Config {
     'menu-items': MenuItem;
     events: Event;
     offers: Offer;
+    packages: Package;
     'venue-packages': VenuePackage;
     faqs: Faq;
     'page-intros': PageIntro;
@@ -99,6 +100,7 @@ export interface Config {
     'menu-items': MenuItemsSelect<false> | MenuItemsSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
     offers: OffersSelect<false> | OffersSelect<true>;
+    packages: PackagesSelect<false> | PackagesSelect<true>;
     'venue-packages': VenuePackagesSelect<false> | VenuePackagesSelect<true>;
     faqs: FaqsSelect<false> | FaqsSelect<true>;
     'page-intros': PageIntrosSelect<false> | PageIntrosSelect<true>;
@@ -180,10 +182,10 @@ export interface Experience {
   id: number;
   title: string;
   /**
-   * Stable id used by the site, e.g. pool, dining, coffee, work-space, playground, wellness.
+   * Stable id used by the site, e.g. pool, dining, coffee, swing, space-event, playground.
    */
   key: string;
-  type: 'pool' | 'dining' | 'work' | 'activity';
+  type: 'pool' | 'dining' | 'swing' | 'work' | 'activity';
   availability: 'available' | 'coming-soon' | 'hidden';
   order?: number | null;
   /**
@@ -524,6 +526,104 @@ export interface Offer {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "packages".
+ */
+export interface Package {
+  id: number;
+  name: string;
+  product: 'pool' | 'swing' | 'space-event';
+  group?: ('couple' | 'entry') | null;
+  /**
+   * Web address of the detail page, e.g. bronze-couple → /pool/bronze-couple. Lowercase letters, numbers and dashes.
+   */
+  slug: string;
+  /**
+   * Optional metal colour on the card and detail page.
+   */
+  tier?: ('bronze' | 'silver' | 'gold') | null;
+  order?: number | null;
+  /**
+   * Off = the price is hidden and visitors ask for it on WhatsApp. Staff still use it in orders.
+   */
+  showPrice?: boolean | null;
+  /**
+   * Unchecked = temporary data (spec §14). Must be checked by an approver before go-live (F-15).
+   */
+  verified?: boolean | null;
+  /**
+   * Person in charge of keeping this information correct.
+   */
+  pic?: string | null;
+  /**
+   * One short line under the name.
+   */
+  tagline?: string | null;
+  /**
+   * Optional label on the card, e.g. “Most popular”.
+   */
+  badge?: string | null;
+  /**
+   * Two or three sentences on the card and at the top of the detail page.
+   */
+  summary?: string | null;
+  /**
+   * Longer story on the detail page.
+   */
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  image?: (number | null) | Media;
+  /**
+   * Extra photos on the detail page (optional).
+   */
+  gallery?: (number | Media)[] | null;
+  /**
+   * Rupiah, no separators. Empty = “Ask for price”.
+   */
+  price?: number | null;
+  priceUnit?: string | null;
+  /**
+   * Show as “From Rp…”.
+   */
+  startingFrom?: boolean | null;
+  suitableFor?: string | null;
+  duration?: string | null;
+  /**
+   * What the package includes. Shown as a checklist with icons.
+   */
+  inclusions?:
+    | {
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Practical notes on the detail page (what to bring, booking, rules).
+   */
+  goodToKnow?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "venue-packages".
  */
 export interface VenuePackage {
@@ -569,7 +669,7 @@ export interface Faq {
   id: number;
   question: string;
   answer: string;
-  topic: 'general' | 'pool' | 'dining' | 'work' | 'events' | 'visit';
+  topic: 'general' | 'pool' | 'dining' | 'swing' | 'work' | 'events' | 'visit';
   order?: number | null;
   /**
    * Unchecked = temporary data (spec §14). Must be checked by an approver before go-live (F-15).
@@ -980,6 +1080,10 @@ export interface PayloadLockedDocument {
         value: number | Offer;
       } | null)
     | ({
+        relationTo: 'packages';
+        value: number | Package;
+      } | null)
+    | ({
         relationTo: 'venue-packages';
         value: number | VenuePackage;
       } | null)
@@ -1205,6 +1309,47 @@ export interface OffersSelect<T extends boolean = true> {
         title?: T;
         description?: T;
         image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "packages_select".
+ */
+export interface PackagesSelect<T extends boolean = true> {
+  name?: T;
+  product?: T;
+  group?: T;
+  slug?: T;
+  tier?: T;
+  order?: T;
+  showPrice?: T;
+  verified?: T;
+  pic?: T;
+  tagline?: T;
+  badge?: T;
+  summary?: T;
+  description?: T;
+  image?: T;
+  gallery?: T;
+  price?: T;
+  priceUnit?: T;
+  startingFrom?: T;
+  suitableFor?: T;
+  duration?: T;
+  inclusions?:
+    | T
+    | {
+        label?: T;
+        id?: T;
+      };
+  goodToKnow?:
+    | T
+    | {
+        text?: T;
+        id?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -1810,6 +1955,10 @@ export interface AboutPage {
       };
       [k: string]: unknown;
     };
+    /**
+     * Photo beside the story, shown in portrait (e.g. the Subak Sanga rice fields).
+     */
+    image?: (number | null) | Media;
   };
   managed?: {
     eyebrow?: string | null;
@@ -2134,6 +2283,7 @@ export interface AboutPageSelect<T extends boolean = true> {
         eyebrow?: T;
         title?: T;
         body?: T;
+        image?: T;
       };
   managed?:
     | T
@@ -2279,6 +2429,10 @@ export interface TaskSchedulePublish {
       | ({
           relationTo: 'offers';
           value: number | Offer;
+        } | null)
+      | ({
+          relationTo: 'packages';
+          value: number | Package;
         } | null)
       | ({
           relationTo: 'venue-packages';

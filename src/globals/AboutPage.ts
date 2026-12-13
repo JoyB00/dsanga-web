@@ -32,7 +32,17 @@ export const AboutPage: GlobalConfig = {
     {
       name: 'story',
       type: 'group',
-      fields: [text('eyebrow'), text('title', true), { name: 'body', type: 'richText', localized: true, required: true }],
+      fields: [
+        text('eyebrow'),
+        text('title', true),
+        { name: 'body', type: 'richText', localized: true, required: true },
+        {
+          name: 'image',
+          type: 'upload',
+          relationTo: 'media',
+          admin: { description: 'Photo beside the story, shown in portrait (e.g. the Subak Sanga rice fields).' },
+        },
+      ],
     },
     { name: 'managed', label: 'Managed by', type: 'group', fields: [text('eyebrow'), text('title'), { name: 'text', type: 'textarea', localized: true }] },
     {

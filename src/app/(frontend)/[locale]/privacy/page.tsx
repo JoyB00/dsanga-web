@@ -3,7 +3,7 @@ import { RichText } from '@/components/ui/RichText'
 import { href, localeFromParams } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { formatDate } from '@/lib/format'
-import { getPrivacyPage } from '@/lib/queries'
+import { getGalleryMedia, getPrivacyPage } from '@/lib/queries'
 import { PageHero } from '@/components/ui/PageHero'
 import { Section } from '@/components/ui/Section'
 import { pageMetadata } from '@/lib/seo'
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PrivacyPage({ params }: Props) {
   const locale = await localeFromParams(params)
   const t = getDictionary(locale)
-  const privacy = await getPrivacyPage(locale)
+  const [privacy, photos] = await Promise.all([getPrivacyPage(locale), getGalleryMedia(locale, 6)])
   const title = privacy?.title || t.privacy.title
   const sections = privacy?.sections?.length
     ? privacy.sections.map((s) => ({
@@ -53,6 +53,7 @@ export default async function PrivacyPage({ params }: Props) {
         {...temp(privacy)}
         crumbs={[{ label: t.nav.home, href: href('home', locale) }, { label: title }]}
         title={title}
+        backdrop={photos[5] ?? photos[0]}
         intro={
           privacy?.lastUpdated
             ? `${t.privacy.updated}: ${formatDate(privacy.lastUpdated, locale, { month: 'long' })}`

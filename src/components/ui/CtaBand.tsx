@@ -13,6 +13,7 @@ export function CtaBand({
   locale,
   showNotice = true,
   image,
+  fade,
   children,
 }: {
   eyebrow?: string | null
@@ -22,11 +23,13 @@ export function CtaBand({
   /** "A WhatsApp message does not confirm your booking" (spec §6). */
   showNotice?: boolean
   image?: Media | number | null
+  /** Fade the photo into solid green at one edge, e.g. 'top' right after a dark photo section. */
+  fade?: 'top' | 'bottom'
   children?: ReactNode
 }) {
   return (
     <section className="on-dark relative isolate overflow-clip bg-linear-to-br from-primary via-primary-hover to-foreground py-20 text-center md:py-28">
-      {image && <PhotoBackdrop image={image} shade="bg-primary-hover/78" />}
+      {image && <PhotoBackdrop image={image} shade="bg-primary-hover/78" fade={fade} />}
       <div className="container-content reveal-children flex flex-col items-center gap-6">
         {eyebrow && (
           <span className="text-[12px] font-bold tracking-[0.24em] text-accent-on-dark uppercase">

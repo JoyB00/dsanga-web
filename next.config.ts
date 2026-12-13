@@ -3,6 +3,8 @@ import type { NextConfig } from 'next'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
+import { MOVED_PATHS } from './src/i18n/config'
+
 const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
@@ -31,6 +33,13 @@ const nextConfig: NextConfig = {
           },
         ]
       : [],
+  },
+  // Pages renamed in Dec 2026 (Dining → Coffee & Eatery, Work & Space → Space Event): old links keep working.
+  async redirects() {
+    return MOVED_PATHS.flatMap(([from, to]) => [
+      { source: from, destination: to, permanent: true },
+      { source: `${from}/:path*`, destination: `${to}/:path*`, permanent: true },
+    ])
   },
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {

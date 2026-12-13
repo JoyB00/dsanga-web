@@ -6,21 +6,21 @@ import { notFound } from 'next/navigation'
 import { FactsStrip, type Fact } from '@/components/ui/FactsStrip'
 import { PhotoMosaic } from '@/components/ui/PhotoMosaic'
 import { FaqList } from '@/components/ui/FaqList'
-import { PriceTable } from '@/components/ui/PriceTable'
+import { PackageList } from '@/components/packages/PackageList'
 import { RichText } from '@/components/ui/RichText'
 import { WhatsAppIcon } from '@/components/WhatsAppIcon'
 import { href, localeFromParams } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { asMedia } from '@/lib/media'
 import { getSiteSettings } from '@/lib/payload'
-import { getExperience, getFaqs } from '@/lib/queries'
+import { getExperience, getFaqs, getPackages } from '@/lib/queries'
+import { lowestPrice } from '@/lib/packages'
 import { PageHero } from '@/components/ui/PageHero'
 import { Section, SectionHeader } from '@/components/ui/Section'
 import { CtaBand } from '@/components/ui/CtaBand'
 import { Panel } from '@/components/ui/InfoCard'
 import { WhatsAppButton } from '@/components/ui/WhatsAppButton'
 import { pageMetadata } from '@/lib/seo'
-import { priceText } from '@/lib/price'
 import { whatsappUrl } from '@/lib/whatsapp'
 import { temp } from '@/lib/verification'
 
@@ -40,23 +40,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   })
 }
 
-/** Pool (spec-layout-v2 §6.2): quick info over the hero edge, photos, facilities + tickets, rules, FAQ, CTA. */
+/** Pool: quick info over the hero edge, photos, couple and pool packages (each with a detail page), facilities, rules, FAQ, CTA. */
 export default async function PoolPage({ params }: Props) {
   const locale = await localeFromParams(params)
   const t = getDictionary(locale)
-  const [pool, settings, faqs] = await Promise.all([
+  const [pool, settings, faqs, packages] = await Promise.all([
     getExperience('pool', locale),
     getSiteSettings(locale).catch(() => null),
     getFaqs(locale, ['pool']),
+    getPackages('pool', locale),
   ])
   if (!pool) notFound()
 
   const wa = settings?.whatsappNumber
   const topic = pool.whatsappContext || pool.title
-  const prices = pool.prices ?? []
-  const firstPrice = prices[0] && priceText(prices[0], 'weekday', locale)
-  const hasPrices = prices.some((p) => priceText(p, 'weekday', locale) || priceText(p, 'weekend', locale))
-  const book = { number: wa, locale, topic, intent: 'booking', askPrice: !hasPrices } as const
+  const couple = packages.filter((p) => p.group === 'couple')
+  const entry = packages.filter((p) => p.group !== 'couple')
+  const fromPrice = lowestPrice(packages, locale)
+  const book = { number: wa, locale, topic, intent: 'booking', askPrice: !fromPrice } as const
   const gallery = asMedia(pool.gallery)
   const facts: Fact[] = [
     ...(pool.hours?.weekday
@@ -72,13 +73,13 @@ export default async function PoolPage({ params }: Props) {
           },
         ]
       : []),
-    ...(firstPrice
+    ...(packages.length
       ? [
           {
             icon: Ticket,
-            label: t.experience.ticket,
-            value: firstPrice,
-            note: `${prices[0].label} · ${t.experience.weekday}`,
+            label: t.packages.eyebrow,
+            value: fromPrice || packages.length,
+            note: packages.map((p) => p.name).join(', '),
           },
         ]
       : []),
@@ -124,7 +125,7 @@ export default async function PoolPage({ params }: Props) {
               {...book}
               label={t.cta.bookViaWhatsApp}
             />
-            <a href="#info" className="btn-glass">
+            <a href={packages.length ? '#packages' : '#info'} className="btn-glass">
               {t.cta.viewDetails}
             </a>
           </>
@@ -139,52 +140,48 @@ export default async function PoolPage({ params }: Props) {
         </Section>
       )}
 
-      {/* Facilities + tickets */}
-      <Section tone="cream">
-        <div className="grid gap-12 lg:grid-cols-2">
-          {!!pool.facilities?.length && (
-            <div className="flex min-w-0 flex-col gap-6">
-              <SectionHeader
-                center={false}
-                eyebrow={t.experience.facilities}
-                title={t.pool.facilitiesTitle}
-              />
-              <ul data-stagger className="grid gap-3 sm:grid-cols-2">
-                {pool.facilities.map((f) => (
-                  <li
-                    key={f.id ?? f.label}
-                    className="flex items-center gap-3 rounded-card bg-surface px-4 py-3.5 shadow-card"
-                  >
-                    <CircleCheck className="size-5 shrink-0 text-primary" aria-hidden="true" />
-                    {f.label}
-                  </li>
-                ))}
-              </ul>
-            </div>
+      {/* Packages: couple tiers, then entry for families, adults and kids */}
+      {couple.length > 0 && (
+        <Section id="packages" tone="cream">
+          <SectionHeader
+            eyebrow={t.packages.poolCoupleEyebrow}
+            title={t.packages.poolCoupleTitle}
+            intro={t.packages.poolCoupleIntro}
+          />
+          <PackageList packages={couple} locale={locale} whatsapp={wa} topic={topic} />
+        </Section>
+      )}
+      {entry.length > 0 && (
+        <Section id={couple.length ? 'pool-packages' : 'packages'} tone="white">
+          <SectionHeader
+            eyebrow={t.packages.poolEntryEyebrow}
+            title={t.packages.poolEntryTitle}
+            intro={t.packages.poolEntryIntro}
+          />
+          <PackageList packages={entry} locale={locale} whatsapp={wa} topic={topic} />
+        </Section>
+      )}
+
+      {/* Facilities */}
+      {!!pool.facilities?.length && (
+        <Section tone="cream">
+          <SectionHeader eyebrow={t.experience.facilities} title={t.pool.facilitiesTitle} />
+          <ul data-stagger className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {pool.facilities.map((f) => (
+              <li
+                key={f.id ?? f.label}
+                className="flex items-center gap-3 rounded-card bg-surface px-4 py-3.5 shadow-card"
+              >
+                <CircleCheck className="size-5 shrink-0 text-primary" aria-hidden="true" />
+                {f.label}
+              </li>
+            ))}
+          </ul>
+          {pool.paymentNote && (
+            <p className="text-center text-small text-muted-foreground">{pool.paymentNote}</p>
           )}
-          {hasPrices && (
-            <div className="flex min-w-0 flex-col gap-6">
-              <SectionHeader
-                center={false}
-                eyebrow={t.experience.prices}
-                title={t.pool.ticketsTitle}
-              />
-              <PriceTable
-                rows={prices}
-                locale={locale}
-                labels={{
-                  item: t.experience.priceItem,
-                  weekday: t.experience.weekday,
-                  weekend: t.experience.weekend,
-                }}
-              />
-              {pool.paymentNote && (
-                <p className="text-small text-muted-foreground">{pool.paymentNote}</p>
-              )}
-            </div>
-          )}
-        </div>
-      </Section>
+        </Section>
+      )}
 
       {/* Safety rules + children policy */}
       {(pool.rules || pool.childPolicy) && (

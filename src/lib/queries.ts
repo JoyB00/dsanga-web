@@ -133,3 +133,30 @@ export const getGalleryMedia = cache(async (locale: Locale, limit = 6) => {
   })
   return docs
 })
+
+export type PackageProduct = 'pool' | 'swing' | 'space-event'
+
+/** Published packages of one product (Pool, Bali Swing, Space Event), in admin order. */
+export const getPackages = cache(async (product: PackageProduct, locale: Locale) => {
+  const payload = await getPayloadClient()
+  const { docs } = await payload.find({
+    collection: 'packages',
+    ...base(locale),
+    where: { product: { equals: product } },
+    sort: 'order',
+    limit: 50,
+  })
+  return docs
+})
+
+/** One published package for its detail page; null when missing, unpublished or of another product. */
+export const getPackage = cache(async (product: PackageProduct, slug: string, locale: Locale) => {
+  const payload = await getPayloadClient()
+  const { docs } = await payload.find({
+    collection: 'packages',
+    ...base(locale),
+    where: { and: [{ product: { equals: product } }, { slug: { equals: slug } }] },
+    limit: 1,
+  })
+  return docs[0] ?? null
+})

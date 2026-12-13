@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 import Link from 'next/link'
 
 import { OfferPackageCard } from '@/components/ui/PackageCards'
-import { href, localeFromParams } from '@/i18n/config'
+import { href, isHiddenRoute, localeFromParams } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { cn } from '@/lib/cn'
 import { getPageHead } from '@/lib/pageHead'
@@ -36,6 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * button below. Only offers inside their validity window are returned (F-13).
  */
 export default async function OffersPage({ params }: Props) {
+  if (isHiddenRoute('offers')) notFound()
   const locale = await localeFromParams(params)
   const t = getDictionary(locale)
   const head = await getPageHead('offers', locale)

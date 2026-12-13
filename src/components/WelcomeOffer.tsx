@@ -1,4 +1,4 @@
-import { href, type Locale } from '@/i18n/config'
+import { href, isHiddenRoute, type Locale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { formatDate, formatRupiah } from '@/lib/format'
 import { mediaSrc } from '@/lib/media'
@@ -24,6 +24,8 @@ const isRecent = (iso: string) => Date.now() - Date.parse(iso) < 1000 * 60 * 60 
  * only gets plain strings. Nothing renders when there is no active offer.
  */
 export async function WelcomeOffer({ locale, whatsapp }: { locale: Locale; whatsapp?: string | null }) {
+  // Off while the Offers page is hidden: the popup links there.
+  if (isHiddenRoute('offers')) return null
   const offers = await getActiveOffers(locale, 12).catch(() => [])
   if (!offers.length) return null
   const t = getDictionary(locale)
