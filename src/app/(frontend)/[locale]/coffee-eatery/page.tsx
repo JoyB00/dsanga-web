@@ -1,18 +1,18 @@
 import type { Metadata } from 'next'
-import { Clock, Coffee, Download, Trees, UtensilsCrossed } from 'lucide-react'
+import { ArrowRight, Clock, Coffee, Download, Trees, UtensilsCrossed } from 'lucide-react'
 
 import Link from 'next/link'
 
-import { CmsImage } from '@/components/ui/CmsImage'
+import { MenuCard } from '@/components/dining/MenuCard'
+import { PackageList } from '@/components/packages/PackageList'
 import { FactsStrip } from '@/components/ui/FactsStrip'
-import { WavePhoto } from '@/components/ui/WavePhoto'
 import { MenuTabs, type MenuCategory } from '@/components/ui/MenuTabs'
 import { href, localeFromParams } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { formatRupiah } from '@/lib/format'
 import { mediaSrc } from '@/lib/media'
 import { getSiteSettings } from '@/lib/payload'
-import { getExperience, getMenuItems } from '@/lib/queries'
+import { getExperience, getMenuItems, getPackages } from '@/lib/queries'
 import { temp } from '@/lib/verification'
 import type { MenuItem } from '@/payload-types'
 
@@ -60,17 +60,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function DiningPage({ params }: Props) {
   const locale = await localeFromParams(params)
   const t = getDictionary(locale)
-  const [dining, coffee, menu, settings] = await Promise.all([
+  const [dining, coffee, menu, settings, pool, allPool] = await Promise.all([
     getExperience('dining', locale),
     getExperience('coffee', locale),
     getMenuItems(locale),
     getSiteSettings(locale).catch(() => null),
+    getExperience('pool', locale),
+    getPackages('pool', locale),
   ])
 
   const wa = settings?.whatsappNumber
   const topic = dining?.whatsappContext || t.dining.title
   const featured = menu.filter((item) => item.featured && item.category !== 'coffee').slice(0, 4)
   const coffeeItems = menu.filter((item) => item.category === 'coffee')
+  // Pool packages (entry group); the couple packages are one click away on the Pool page.
+  const entryPackages = allPool.filter((p) => p.group === 'entry')
+  const poolPackages = (entryPackages.length ? entryPackages : allPool).slice(0, 3)
+  // Phones: two small cards per row, so a longer coffee list stays short.
+  const coffeeGrid = fillGrid(coffeeItems.length, { base: 2, sm: 2, lg: 3 })
   const categories: MenuCategory[] = CATEGORY_ORDER.map((category) => ({
     id: category,
     label: t.dining.categories[category],
@@ -130,41 +137,18 @@ export default async function DiningPage({ params }: Props) {
           <SectionHeader eyebrow={t.dining.signatureEyebrow} title={t.dining.signatureTitle} />
           <ul data-stagger className={cn(fillGrid(featured.length, { sm: 2, lg: 4 }).grid, 'gap-5')}>
             {featured.map((item, i) => (
-              <li
+              <MenuCard
                 key={item.id}
                 {...temp(item)}
-                className={cn(
-                  'group @container flex flex-col overflow-hidden rounded-card bg-surface shadow-card',
-                  fillGrid(featured.length, { sm: 2, lg: 4 }).item(i),
-                )}
-              >
-                <WavePhoto
-                  media={item.image}
-                  placeholder={item.name}
-                  className="aspect-[4/3] sm:aspect-square @min-[28rem]:aspect-[16/10] @min-[48rem]:aspect-[21/9]"
-                  sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                />
-                <div className="relative -mt-px flex flex-1 flex-col gap-1.5 bg-surface px-5 pt-2 pb-5">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <h3 className="text-[22px] leading-tight font-bold text-foreground">
-                      {item.name}
-                    </h3>
-                    {item.price != null && (
-                      <strong className="whitespace-nowrap text-primary">
-                        {formatRupiah(item.price)}
-                      </strong>
-                    )}
-                  </div>
-                  {item.description && (
-                    <p className="text-small text-muted-foreground">{item.description}</p>
-                  )}
-                  {item.dietaryNote && (
-                    <span className="mt-auto pt-1 text-caption font-semibold text-accent-text">
-                      {item.dietaryNote}
-                    </span>
-                  )}
-                </div>
-              </li>
+                category={item.category}
+                name={item.name}
+                description={item.description}
+                note={item.dietaryNote}
+                price={item.price != null ? formatRupiah(item.price) : ''}
+                image={item.image}
+                index={i}
+                className={fillGrid(featured.length, { sm: 2, lg: 4 }).item(i)}
+              />
             ))}
           </ul>
         </Section>
@@ -202,93 +186,73 @@ export default async function DiningPage({ params }: Props) {
       {/* Coffee: the page's one dark section */}
       {coffee && (
         <Section id="coffee" tone="dark" image={coffee.gallery?.[0]}>
-          <div className="grid items-center gap-12 lg:grid-cols-2">
-            <div className="group">
-              <div className="zoom-media overflow-hidden rounded-media">
-                <CmsImage
-                  media={coffee.heroImage}
-                  placeholder={t.dining.coffeePlaceholder}
-                  sizes="(min-width: 1024px) 50vw, 100vw"
-                  className="aspect-[4/3] w-full"
+          <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
+            <Eyebrow dark>{t.dining.coffeeEyebrow}</Eyebrow>
+            <h2 className="text-[34px] leading-[1.08] font-bold text-white md:text-[48px]">
+              {coffee.title}
+            </h2>
+            {coffee.tagline && (
+              <p className="font-display-italic text-[24px] text-accent-on-dark">{coffee.tagline}</p>
+            )}
+            {coffee.summary && <p className="text-body-lg text-white/80">{coffee.summary}</p>}
+          </div>
+
+          {/* Coffee menu as photo cards, like the guest favourites but on green */}
+          {coffeeItems.length > 0 && (
+            <ul data-stagger className={cn(coffeeGrid.grid, 'gap-3 sm:gap-5')}>
+              {coffeeItems.map((item, i) => (
+                <MenuCard
+                  key={item.id}
+                  {...temp(item)}
+                  tone="dark"
+                  category={item.category}
+                  name={item.name}
+                  description={item.description}
+                  note={item.dietaryNote}
+                  price={item.price != null ? formatRupiah(item.price) : ''}
+                  image={item.image}
+                  index={i}
+                  className={coffeeGrid.item(i)}
                 />
-              </div>
-            </div>
-            <div className="flex flex-col items-start gap-5">
-              <Eyebrow dark>{t.dining.coffeeEyebrow}</Eyebrow>
-              <h2 className="text-[34px] leading-[1.08] font-bold text-white md:text-[48px]">
-                {coffee.title}
-              </h2>
-              {coffee.tagline && (
-                <p className="font-display-italic text-[24px] text-accent-on-dark">
-                  {coffee.tagline}
-                </p>
-              )}
-              {coffee.summary && <p className="text-body-lg text-white/80">{coffee.summary}</p>}
-              {coffeeItems.length > 0 && (
-                <ul className="grid w-full gap-3 sm:grid-cols-2">
-                  {coffeeItems.map((item) => (
-                    <li
-                      key={item.id}
-                      {...temp(item)}
-                      className="flex items-baseline justify-between gap-3 rounded-card border border-white/15 bg-primary/90 p-4"
-                    >
-                      <span>
-                        <strong className="block text-white">{item.name}</strong>
-                        {item.description && (
-                          <span className="text-small text-white/70">{item.description}</span>
-                        )}
-                      </span>
-                      {item.price != null && (
-                        <span className="font-bold whitespace-nowrap text-accent-on-dark">
-                          {formatRupiah(item.price)}
-                        </span>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <p className="text-white/80">{t.dining.tableNote}</p>
-              <WhatsAppButton
-                number={wa}
-                locale={locale}
-                topic={coffee.whatsappContext || coffee.title}
-                intent="table"
-                label={t.cta.reserveTable}
-                context={coffee.title}
-                variant="gold"
-              />
-            </div>
+              ))}
+            </ul>
+          )}
+
+          <div className="flex flex-col items-center gap-4 text-center">
+            <p className="text-white/80">{t.dining.tableNote}</p>
+            <WhatsAppButton
+              number={wa}
+              locale={locale}
+              topic={coffee.whatsappContext || coffee.title}
+              intent="table"
+              label={t.cta.reserveTable}
+              context={coffee.title}
+              variant="gold"
+            />
           </div>
         </Section>
       )}
 
-      {!!dining?.facilities?.length && (
-        <Section tone="cream">
-          <SectionHeader eyebrow={t.dining.ambienceEyebrow} title={t.dining.ambienceTitle} />
-          <ul data-stagger className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {dining.facilities.map((area, i) => (
-              <li
-                key={area.id ?? area.label}
-                className="group relative overflow-hidden rounded-media"
-              >
-                <div className="zoom-media">
-                  <CmsImage
-                    media={dining.gallery?.[i]}
-                    placeholder={area.label}
-                    sizes="(min-width: 1024px) 33vw, 50vw"
-                    className="aspect-[4/3] w-full"
-                  />
-                </div>
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-linear-to-b from-transparent from-50% to-[rgb(0_0_0/0.75)]"
-                />
-                <strong className="absolute inset-x-0 bottom-0 p-5 font-sans text-body-lg text-white">
-                  {area.label}
-                </strong>
-              </li>
-            ))}
-          </ul>
+      {/* Cross-sell: the pool packages (family, adult, kids), so a café visit can become a pool day */}
+      {poolPackages.length > 0 && (
+        <Section id="pool-packages" tone="cream">
+          <SectionHeader
+            eyebrow={t.packages.poolEntryEyebrow}
+            title={t.packages.poolEntryTitle}
+            intro={t.packages.poolEntryIntro}
+          />
+          <PackageList
+            packages={poolPackages}
+            locale={locale}
+            whatsapp={wa}
+            topic={pool?.whatsappContext || pool?.title || t.nav.pool}
+          />
+          <div className="flex justify-center">
+            <Link href={href('pool', locale, 'packages')} className="btn-outline">
+              {t.packages.allPackages.replace('{name}', pool?.title || t.nav.pool)}
+              <ArrowRight className="size-5" aria-hidden="true" />
+            </Link>
+          </div>
         </Section>
       )}
 

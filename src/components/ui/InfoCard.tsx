@@ -1,6 +1,7 @@
 import type { ComponentType, ReactNode } from 'react'
 
 import { cn } from '@/lib/cn'
+import { CardWatermark, GoldRule } from './Ornaments'
 
 type IconComponent = ComponentType<{ className?: string; strokeWidth?: number }>
 
@@ -27,17 +28,18 @@ export function InfoCard({
   return (
     <div
       className={cn(
-        'flex h-full items-start gap-4 rounded-card border border-border bg-surface p-5 shadow-card',
+        'group relative flex h-full items-start gap-4 rounded-card border border-border bg-surface p-5 shadow-card',
         className,
       )}
     >
+      <CardWatermark size="sm" />
       <span
-        className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-highlight text-primary"
+        className="relative inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-highlight text-primary"
         aria-hidden="true"
       >
         <Icon className="size-5" strokeWidth={1.75} />
       </span>
-      <div className="flex min-w-0 flex-col gap-0.5">
+      <div className="relative flex min-w-0 flex-col gap-0.5">
         <span className="font-bold text-foreground">{label}</span>
         <div className="text-muted-foreground">{children}</div>
       </div>
@@ -62,21 +64,23 @@ export function IconCard({
   return (
     <div
       className={cn(
-        'flex h-full flex-col gap-3 rounded-card border border-border bg-surface p-6 shadow-card',
+        'group relative flex h-full flex-col gap-3 rounded-card border border-border bg-surface p-6 shadow-card',
         className,
       )}
     >
+      <CardWatermark size="sm" />
       <span
         className={cn(
-          'inline-flex size-12 items-center justify-center rounded-xl',
+          'relative inline-flex size-12 items-center justify-center rounded-xl',
           TINTS[tint % TINTS.length],
         )}
         aria-hidden="true"
       >
         <Icon className="size-6" strokeWidth={1.75} />
       </span>
-      <h3 className="text-[22px] leading-tight">{title}</h3>
-      {text && <div className="text-small text-muted-foreground">{text}</div>}
+      <h3 className="relative text-[22px] leading-tight">{title}</h3>
+      <GoldRule />
+      {text && <div className="relative text-small text-muted-foreground">{text}</div>}
     </div>
   )
 }

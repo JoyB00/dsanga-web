@@ -1,5 +1,6 @@
 import type { Payload } from 'payload'
 
+import { COFFEE_MENU } from './coffeeMenu'
 import { loadStock, stockFor, stockUsage } from './stockPhotos'
 
 const GENERATED_USAGE = 'Generated placeholder (spec §14). Replace with an approved photo before go-live.'
@@ -442,6 +443,13 @@ export const IMAGES: ImageDef[] = [
   { key: 'menu-mie-goreng', scene: noodles, en: 'Mie goreng with fried egg', id: 'Mie goreng dengan telur' },
   { key: 'menu-bubur-injin', scene: buburInjin, en: 'Bubur injin (black rice pudding)', id: 'Bubur injin' },
   { key: 'menu-coconut', scene: coconut, en: 'Fresh young coconut', id: 'Kelapa muda segar' },
+  // More coffee (coffeeMenu.ts); the illustration is only the fallback when the stock photo cannot load.
+  { key: 'menu-espresso', scene: kopiBali, en: 'Espresso', id: 'Espresso' },
+  { key: 'menu-americano', scene: kopiBali, en: 'Americano', id: 'Americano' },
+  { key: 'menu-cappuccino', scene: latte, en: 'Cappuccino', id: 'Cappuccino' },
+  { key: 'menu-mont-blanc', scene: latte, en: 'Mont Blanc iced coffee', id: 'Es kopi Mont Blanc' },
+  { key: 'menu-kopi-susu-aren', scene: latte, en: 'Iced coffee with palm sugar', id: 'Es kopi susu gula aren' },
+  { key: 'menu-affogato', scene: latte, en: 'Affogato', id: 'Affogato' },
 ]
 
 /** Which image goes where. Keys refer to IMAGES. */
@@ -467,6 +475,7 @@ const ASSIGN = {
     'Mie Goreng': 'menu-mie-goreng',
     'Bubur Injin': 'menu-bubur-injin',
     'Fresh Coconut': 'menu-coconut',
+    ...Object.fromEntries(COFFEE_MENU.map((c) => [c.en.name, `menu-${c.key}`])),
   } as Record<string, string>,
   events: {
     'Sukawati Creative Market #3': 'event-market',

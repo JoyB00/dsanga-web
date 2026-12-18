@@ -69,6 +69,9 @@ const target = (exp: Experience) =>
   TARGETS[exp.key] ?? { route: 'activities' as const, hash: exp.key }
 
 /** Filter order in the experiences section; activities only while their page is shown. */
+/** Experiences that are part of another product, so they get no card of their own on Home. */
+const HOME_HIDDEN_KEYS = ['coffee']
+
 /** Chip icon on each experience card. */
 const TYPE_ICON: Record<ExpType, LucideIcon> = {
   pool: Waves,
@@ -118,7 +121,8 @@ export default async function HomePage({ params }: Props) {
   ])
   const wa = settings?.whatsappNumber
   // Experiences whose page is hidden (activities, for now) are left out of the cards.
-  const experiences = allExperiences.filter((exp) => TYPES.includes(exp.type))
+  // The Coffee experience is the coffee corner inside Coffee & Eatery: it has its own section on that page, not a card.
+  const experiences = allExperiences.filter((exp) => TYPES.includes(exp.type) && !HOME_HIDDEN_KEYS.includes(exp.key))
   // Photo behind the closing band ("Come for a swim…"): a pool shot, then any experience photo.
   const poolExp = allExperiences.find((e) => e.type === 'pool')
   const ctaImage =

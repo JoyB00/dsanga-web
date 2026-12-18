@@ -1,10 +1,12 @@
 import type { Metadata } from 'next'
-import { ArrowRight, Clock, MapPin, Users } from 'lucide-react'
+import { ArrowRight, Clock, GraduationCap, MapPin, Music, Palette, Store, Users } from 'lucide-react'
 import Link from 'next/link'
 
 import { CmsImage } from '@/components/ui/CmsImage'
 import { PackageList } from '@/components/packages/PackageList'
+import { CardFrame, CardSeal, CardWatermark, GoldRule } from '@/components/ui/Ornaments'
 import { WavePhoto } from '@/components/ui/WavePhoto'
+import type { Event } from '@/payload-types'
 import { href, isHiddenRoute, localeFromParams } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { cn } from '@/lib/cn'
@@ -22,6 +24,16 @@ import { temp } from '@/lib/verification'
 import { fillGrid } from '@/lib/fillGrid'
 
 type Props = { params: Promise<{ locale: string }> }
+
+/** Seal icon on an event card, by category. */
+function EventIcon({ category }: { category: Event['category'] }) {
+  const props = { strokeWidth: 1.9 }
+  if (category === 'class') return <GraduationCap {...props} />
+  if (category === 'workshop') return <Palette {...props} />
+  if (category === 'music') return <Music {...props} />
+  if (category === 'market') return <Store {...props} />
+  return <Users {...props} />
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = await localeFromParams(params)
@@ -103,7 +115,7 @@ export default async function EventsPage({ params }: Props) {
                 key={ev.id}
                 {...temp(ev)}
                 className={cn(
-                  'group @container flex flex-col overflow-hidden rounded-card bg-surface shadow-card',
+                  'lift-card lift-light group relative @container flex flex-col overflow-hidden rounded-card bg-surface',
                   fillGrid(upcoming.length, { sm: 2, lg: 3 }).item(i),
                 )}
               >
@@ -125,17 +137,22 @@ export default async function EventsPage({ params }: Props) {
                     </span>
                   </div>
                 </WavePhoto>
-                <div className="relative -mt-px flex flex-1 flex-col gap-2 bg-surface px-5 pt-2 pb-5">
-                  <span className="flex items-center gap-1.5 text-caption font-bold tracking-[0.12em] text-accent-text uppercase">
+                <div className="relative -mt-px flex flex-1 flex-col gap-2 bg-surface px-5 pt-3 pb-5">
+                  <CardWatermark />
+                  <CardSeal>
+                    <EventIcon category={ev.category} />
+                  </CardSeal>
+                  <span className="relative flex items-center gap-1.5 pr-12 text-caption font-bold tracking-[0.12em] text-accent-text uppercase">
                     <Clock className="size-3.5" aria-hidden="true" />
                     {t.events.categories[ev.category]} · {formatTime(ev.startsAt, locale)}
                     {ev.endsAt ? `–${formatTime(ev.endsAt, locale)}` : ''}
                   </span>
-                  <h3 className="text-[24px] leading-tight font-bold text-foreground">
+                  <h3 className="relative text-[24px] leading-tight font-bold text-foreground">
                     {ev.title}
                   </h3>
-                  {ev.summary && <p className="text-small text-muted-foreground">{ev.summary}</p>}
-                  <p className="flex flex-wrap gap-2 text-small">
+                  <GoldRule />
+                  {ev.summary && <p className="relative text-small text-muted-foreground">{ev.summary}</p>}
+                  <p className="relative flex flex-wrap gap-2 text-small">
                     {ev.location && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-surface-alt px-2.5 py-1">
                         <MapPin className="size-3.5" aria-hidden="true" /> {ev.location}
@@ -154,7 +171,7 @@ export default async function EventsPage({ params }: Props) {
                     )}
                   </p>
                   {ev.joinViaWhatsApp && (
-                    <div className="mt-auto pt-3">
+                    <div className="relative mt-auto pt-3">
                       <WhatsAppButton
                         number={wa}
                         locale={locale}
@@ -168,6 +185,7 @@ export default async function EventsPage({ params }: Props) {
                     </div>
                   )}
                 </div>
+                <CardFrame />
               </li>
             ))}
           </ul>

@@ -87,8 +87,8 @@ export function WaveCard({
       <div className="relative -mt-px flex flex-1 flex-col gap-1 overflow-hidden bg-primary px-4 pt-1 pb-4 @min-[15rem]:px-5 @min-[15rem]:pb-5">
         <NawaSanga className="pointer-events-none absolute -right-10 -bottom-12 size-40 text-accent-on-dark opacity-[0.13] transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:rotate-45 @min-[15rem]:size-48" />
         <h3 className="relative text-[20px] leading-tight text-white @min-[15rem]:text-[25px]">{title}</h3>
-        {text && <p className="relative hidden text-small text-white/80 @min-[15rem]:block">{text}</p>}
-        <div className="relative mt-auto flex items-center justify-between gap-3 pt-3 @min-[15rem]:mt-3 @min-[15rem]:border-t @min-[15rem]:border-white/12 @min-[15rem]:pt-4">
+        {text && <p className="relative hidden text-small text-white/80 @min-[15rem]:mb-3 @min-[15rem]:block">{text}</p>}
+        <div className="relative mt-auto flex items-center justify-between gap-3 pt-3 @min-[15rem]:border-t @min-[15rem]:border-white/12 @min-[15rem]:pt-4">
           {cta && (
             <span className="text-[12px] font-bold tracking-[0.18em] text-accent-on-dark uppercase @max-[15rem]:hidden">
               {cta}

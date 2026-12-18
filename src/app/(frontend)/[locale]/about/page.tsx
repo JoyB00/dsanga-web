@@ -15,6 +15,7 @@ import { PageHero } from '@/components/ui/PageHero'
 import { Eyebrow, Section, SectionHeader } from '@/components/ui/Section'
 import { CtaBand } from '@/components/ui/CtaBand'
 import { NawaSanga } from '@/components/ui/NawaSanga'
+import { CardWatermark, GoldRule } from '@/components/ui/Ornaments'
 import { WhatsAppButton } from '@/components/ui/WhatsAppButton'
 import { pageMetadata } from '@/lib/seo'
 import { temp } from '@/lib/verification'
@@ -167,12 +168,14 @@ export default async function AboutPage({ params }: Props) {
           {values.map(({ title: valueTitle, text, Icon }) => (
             <li
               key={valueTitle}
-              className="flex flex-col gap-3 rounded-card border border-white/15 bg-primary/90 p-6"
+              className="group relative isolate flex flex-col gap-3 overflow-hidden rounded-card border border-white/15 bg-primary/90 p-6"
             >
+              <CardWatermark tone="dark" size="sm" behind />
               <span className="inline-flex size-12 items-center justify-center rounded-xl bg-white/8 text-accent-on-dark">
                 <Icon className="size-6" strokeWidth={1.75} aria-hidden="true" />
               </span>
               <h3 className="text-[22px] leading-tight font-bold text-white">{valueTitle}</h3>
+              <GoldRule tone="dark" />
               {text && <p className="text-small text-white/75">{text}</p>}
             </li>
           ))}

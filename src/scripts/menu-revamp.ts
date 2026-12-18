@@ -4,6 +4,7 @@
  *   DATABASE_URL="<neon direct url>" pnpm payload run src/scripts/menu-revamp.ts (preview)
  *
  * - Coffee & Eatery: the "dining" experience is renamed (its menu stays as it is).
+ * - Pool: renamed D’Sanga Pool, as in the client's product list.
  * - Space Event: the former Work & Space experience becomes Space Event (key space-event); its coworking
  *   rates and coworking FAQs are taken off the site.
  * - Bali Swing: new experience (key swing).
@@ -507,6 +508,21 @@ async function run() {
       })
     }
     log('Coffee & Eatery: renamed')
+  }
+
+  // 1b · Pool: same naming as the other products (client document)
+  const pool = await payload.find({ collection: 'experiences', where: { key: { equals: 'pool' } }, limit: 1, ...base })
+  if (pool.docs[0]) {
+    for (const locale of ['en', 'id'] as const) {
+      await payload.update({
+        collection: 'experiences',
+        id: pool.docs[0].id,
+        locale,
+        data: { title: 'D’Sanga Pool', whatsappContext: 'D’Sanga Pool' } as never,
+        ...base,
+      })
+    }
+    log('Pool: renamed')
   }
 
   // 2 · Space Event (was Work & Space)

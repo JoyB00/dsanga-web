@@ -11,6 +11,7 @@ import { getPayload, type CollectionSlug, type Payload, type Where } from 'paylo
 
 import { getDictionary } from '../i18n/dictionaries'
 import config from '../payload.config'
+import { COFFEE_MENU } from './coffeeMenu'
 import { seedTempImages } from './tempImages'
 
 type Data = Record<string, unknown>
@@ -402,6 +403,7 @@ async function seed() {
     [{ name: 'Mie Goreng', description: 'Fried noodles, egg, vegetables', category: 'mains', price: 45000 }, { name: 'Mie Goreng', description: 'Mi goreng, telur, sayuran' }],
     [{ name: 'Bubur Injin', description: 'Black rice pudding', category: 'desserts', price: 30000 }, { name: 'Bubur Injin', description: 'Bubur ketan hitam' }],
     [{ name: 'Fresh Coconut', description: 'Whole young coconut', category: 'drinks', showPrice: false, price: 25000 }, { name: 'Kelapa Muda', description: 'Kelapa muda utuh' }],
+    ...COFFEE_MENU.map((c): [Data, Data] => [{ ...c.en, category: 'coffee', showPrice: false }, { ...c.id }]),
   ]
   for (const [i, [en, id]] of menu.entries()) {
     await upsert(payload, 'menu-items', { name: { equals: en.name } }, { ...en, order: i, verified: false, _status: 'published' }, () => id)

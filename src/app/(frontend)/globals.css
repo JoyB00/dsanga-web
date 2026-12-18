@@ -217,29 +217,38 @@ a.group:active {
   transform: scale(1.04);
 }
 
-/* Experience cards (WaveCard): lift on hover with one soft curve for the card, shadow and photo zoom.
-   Listed here because the a.group rule above (unlayered) would otherwise drop the translate transition. */
-a.lift-card {
-  box-shadow: 0 12px 32px rgb(0 0 0 / 0.22);
+/* Cards (WaveCard, menu, package and event cards): lift on hover with one soft curve for the card, shadow
+   and photo zoom. Listed here because the a.group rule above (unlayered) would otherwise drop the translate
+   transition. `lift-light` uses the softer design-system shadows for cards on light sections. */
+.lift-card {
+  --lift-rest: 0 12px 32px rgb(0 0 0 / 0.22);
+  --lift-hover: 0 24px 48px rgb(0 0 0 / 0.28);
+}
+.lift-card.lift-light {
+  --lift-rest: var(--ds-shadow-card);
+  --lift-hover: 0 22px 44px rgb(31 42 36 / 0.16);
+}
+:is(a, li, article, div).lift-card {
+  box-shadow: var(--lift-rest);
   transition:
     translate 550ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 550ms cubic-bezier(0.22, 1, 0.36, 1),
     scale 150ms ease;
 }
-a.lift-card .zoom-media img {
+:is(a, li, article, div).lift-card .zoom-media img {
   transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  a.lift-card:hover {
+  :is(a, li, article, div).lift-card:hover {
     translate: 0 -6px;
-    box-shadow: 0 24px 48px rgb(0 0 0 / 0.28);
+    box-shadow: var(--lift-hover);
   }
-  a.lift-card:hover .zoom-media img {
+  :is(a, li, article, div).lift-card:hover .zoom-media img {
     transform: scale(1.06);
   }
 }
-a.lift-card:focus-visible {
-  box-shadow: 0 24px 48px rgb(0 0 0 / 0.28);
+:is(a, li, article, div).lift-card:focus-visible {
+  box-shadow: var(--lift-hover);
 }
 
 /* ── Layout v3 (docs/spec-layout-v3.md) ─────────────────────────────────────── */

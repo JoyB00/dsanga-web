@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import type { Media } from '@/payload-types'
 import { cn } from '@/lib/cn'
 import { CmsImage } from './CmsImage'
+import { CardFrame, CardWatermark, GoldRule } from './Ornaments'
 
 export type Chip = { icon?: ReactNode; text: string }
 
@@ -55,6 +56,7 @@ export function OverlayCard({
         className="absolute inset-0 bg-linear-to-b from-transparent from-25% via-[rgb(0_0_0/0.4)] via-60% to-[rgb(0_0_0/0.88)]"
       />
       <span aria-hidden="true" className="tilt-glare" />
+      <CardWatermark tone="dark" />
       {badge && <span className="badge-soon absolute top-4 left-4">{badge}</span>}
       <div className="absolute inset-x-0 bottom-0 flex items-end gap-4 p-5 md:p-6">
         <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -62,6 +64,7 @@ export function OverlayCard({
             {category}
           </span>
           <h3 className="text-[26px] leading-[1.1] text-white">{title}</h3>
+          <GoldRule tone="dark" />
           {chips.length > 0 && (
             <ul className="mt-1 flex flex-wrap gap-2">
               {chips.map((chip) => (
@@ -78,11 +81,12 @@ export function OverlayCard({
         </div>
         <span
           aria-hidden="true"
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-white/70 transition-colors group-hover:bg-white group-hover:text-primary-hover"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-accent-on-dark/70 text-accent-on-dark transition-colors duration-500 group-hover:border-accent-on-dark group-hover:bg-accent-on-dark group-hover:text-primary"
         >
           <ArrowRight className="size-5" />
         </span>
       </div>
+      <CardFrame tone="dark" />
     </Link>
   )
 }

@@ -4,6 +4,7 @@ import { ArrowRight, Clock, Mail } from 'lucide-react'
 import { InquiryForm } from '@/components/ui/InquiryForm'
 import { SocialIcon } from '@/components/ui/SocialIcon'
 import { WhatsAppIcon } from '@/components/WhatsAppIcon'
+import { CardFrame, CardWatermark } from '@/components/ui/Ornaments'
 import { href, localeFromParams } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { getPageHead } from '@/lib/pageHead'
@@ -47,7 +48,9 @@ export default async function ContactPage({ params }: Props) {
   const socials = (['instagram', 'facebook', 'tiktok'] as const)
     .map((network) => ({ network, url: settings?.social?.[network] }))
     .filter((s): s is { network: typeof s.network; url: string } => Boolean(s.url))
-  const card = 'flex h-full flex-col gap-3 rounded-card bg-surface p-6 shadow-card'
+  const card = 'group relative isolate flex h-full flex-col gap-3 overflow-hidden rounded-card bg-surface p-6 shadow-card'
+  // Links lift with a gold frame on hover; the social card (several links inside) stays still.
+  const linkCard = `${card} lift-card lift-light no-underline`
   const icon =
     'inline-flex size-12 items-center justify-center rounded-xl bg-highlight text-primary'
 
@@ -71,8 +74,9 @@ export default async function ContactPage({ params }: Props) {
                 target="_blank"
                 rel="noopener noreferrer"
                 data-track="whatsapp_click"
-                className={`${card} border-2 border-primary no-underline hover:shadow-raised`}
+                className={`${linkCard} border-2 border-primary`}
               >
+                <CardWatermark size="sm" behind />
                 <span className={icon} aria-hidden="true">
                   <WhatsAppIcon className="size-6" />
                 </span>
@@ -83,6 +87,7 @@ export default async function ContactPage({ params }: Props) {
                 <span className="mt-auto inline-flex items-center gap-1 font-bold text-primary">
                   {t.contact.chatNow} <ArrowRight className="size-4" aria-hidden="true" />
                 </span>
+                <CardFrame />
               </a>
             </li>
           )}
@@ -90,8 +95,9 @@ export default async function ContactPage({ params }: Props) {
             <li>
               <a
                 href={`mailto:${settings.email}`}
-                className={`${card} no-underline hover:shadow-raised`}
+                className={linkCard}
               >
+                <CardWatermark size="sm" behind />
                 <span className={icon} aria-hidden="true">
                   <Mail className="size-6" strokeWidth={1.75} />
                 </span>
@@ -102,11 +108,13 @@ export default async function ContactPage({ params }: Props) {
                 <span className="mt-auto text-small text-muted-foreground">
                   {t.contact.emailNote}
                 </span>
+                <CardFrame />
               </a>
             </li>
           )}
           {socials.length > 0 && (
             <li className={card}>
+              <CardWatermark size="sm" behind />
               <strong className="font-display text-[26px] text-foreground">
                 {t.contact.social}
               </strong>
@@ -128,6 +136,7 @@ export default async function ContactPage({ params }: Props) {
           )}
           {settings?.serviceHours && (
             <li className={card}>
+              <CardWatermark size="sm" behind />
               <span className={icon} aria-hidden="true">
                 <Clock className="size-6" strokeWidth={1.75} />
               </span>

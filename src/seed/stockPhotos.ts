@@ -206,6 +206,49 @@ export const STOCK: Record<string, StockPhoto> = {
     en: 'Rice porridge with cream',
     id: 'Bubur nasi dengan krim',
   },
+  // More coffee (src/seed/coffeeMenu.ts)
+  'menu-espresso': {
+    url: 'https://images.unsplash.com/photo-1568713852733-56590b197f4f',
+    page: 'https://unsplash.com/photos/69YqZOU6-Jo',
+    photographer: 'Binit Sharma',
+    en: 'Espresso in a glass cup',
+    id: 'Espresso di cangkir kaca',
+  },
+  'menu-americano': {
+    url: 'https://images.unsplash.com/photo-1753572736770-6abc29d123d8',
+    page: 'https://unsplash.com/photos/dT83uJUpjyk',
+    photographer: 'Steve Harvey',
+    en: 'Steaming black coffee in a dark cup',
+    id: 'Kopi hitam hangat di cangkir gelap',
+  },
+  'menu-cappuccino': {
+    url: 'https://images.unsplash.com/photo-1667127619186-67800a0c4cc1',
+    page: 'https://unsplash.com/photos/KRIX6-YP1qY',
+    photographer: 'You Le',
+    en: 'Cappuccino with latte art',
+    id: 'Cappuccino dengan latte art',
+  },
+  'menu-mont-blanc': {
+    url: 'https://images.unsplash.com/photo-1756132540577-0a8da3e0f0f6',
+    page: 'https://unsplash.com/photos/yS2s4DRtRLM',
+    photographer: 'Najib Chari',
+    en: 'Iced coffee with a cream topping',
+    id: 'Es kopi dengan topping krim',
+  },
+  'menu-kopi-susu-aren': {
+    url: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735',
+    page: 'https://unsplash.com/photos/L-sm1B4L1Ns',
+    photographer: 'Demi DeHerrera',
+    en: 'Iced coffee with milk in a glass',
+    id: 'Es kopi susu di gelas',
+  },
+  'menu-affogato': {
+    url: 'https://images.unsplash.com/photo-1589880442905-546b351e81dc',
+    page: 'https://unsplash.com/photos/LXnXxUXp5aM',
+    photographer: 'Hossein Abaiyani',
+    en: 'Espresso poured over ice cream',
+    id: 'Espresso dituang di atas es krim',
+  },
 }
 
 /** Slots that reuse another slot's photo (same dish / drink). */

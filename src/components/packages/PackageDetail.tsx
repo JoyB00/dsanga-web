@@ -12,6 +12,7 @@ import { getExperience, getPackage, getPackages, type PackageProduct } from '@/l
 import { pageMetadata } from '@/lib/seo'
 import { temp } from '@/lib/verification'
 import type { Package } from '@/payload-types'
+import { CardWatermark, GoldRule } from '../ui/Ornaments'
 import { PageHero } from '../ui/PageHero'
 import { PhotoMosaic } from '../ui/PhotoMosaic'
 import { RichText } from '../ui/RichText'
@@ -71,8 +72,9 @@ function BookingCard({
   return (
     <aside
       {...temp(pkg)}
-      className={`relative flex flex-col gap-5 overflow-hidden rounded-media bg-surface p-6 shadow-raised md:p-7 ${pkg.tier ? `tier-card tier-${pkg.tier}` : ''}`}
+      className={`group relative isolate flex flex-col gap-5 overflow-hidden rounded-media bg-surface p-6 shadow-raised md:p-7 ${pkg.tier ? `tier-card tier-${pkg.tier}` : ''}`}
     >
+      <CardWatermark behind />
       {pkg.tier && <TierBadge tier={pkg.tier} label={t.packages.tiers[pkg.tier]} className="self-start" />}
       <div>
         <p className="text-caption font-bold tracking-[0.16em] text-accent-text uppercase">{t.packages.price}</p>
@@ -191,8 +193,9 @@ export async function PackageDetail({ product, params }: { product: PackageProdu
                     return (
                       <li
                         key={item.id ?? item.label}
-                        className="flex items-center gap-4 rounded-card border border-accent/20 bg-surface px-4 py-4 shadow-card"
+                        className="group relative isolate flex items-center gap-4 overflow-hidden rounded-card border border-accent/20 bg-surface px-4 py-4 shadow-card"
                       >
+                        <CardWatermark size="sm" behind />
                         <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-xl bg-highlight text-primary">
                           <Icon className="size-6" strokeWidth={1.75} aria-hidden="true" />
                         </span>
@@ -237,11 +240,16 @@ export async function PackageDetail({ product, params }: { product: PackageProdu
         <SectionHeader eyebrow={t.packages.howToBook} title={t.packages.howToBookTitle} />
         <ol data-stagger className="grid gap-5 md:grid-cols-3">
           {t.packages.steps.map((step, i) => (
-            <li key={step.title} className="relative flex flex-col gap-2 rounded-card bg-surface p-6 shadow-card">
+            <li
+              key={step.title}
+              className="group relative isolate flex flex-col gap-2 overflow-hidden rounded-card bg-surface p-6 shadow-card"
+            >
+              <CardWatermark behind />
               <span className="font-display text-[44px] leading-none font-bold text-accent lining-nums" aria-hidden="true">
                 {String(i + 1).padStart(2, '0')}
               </span>
               <h3 className="text-[22px] leading-tight">{step.title}</h3>
+              <GoldRule />
               <p className="text-small text-muted-foreground">{step.text}</p>
             </li>
           ))}
