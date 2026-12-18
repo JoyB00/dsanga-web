@@ -77,7 +77,7 @@ export default async function DiningPage({ params }: Props) {
   const entryPackages = allPool.filter((p) => p.group === 'entry')
   const poolPackages = (entryPackages.length ? entryPackages : allPool).slice(0, 3)
   // Phones: two small cards per row, so a longer coffee list stays short.
-  const coffeeGrid = fillGrid(coffeeItems.length, { base: 2, sm: 2, lg: 3 })
+  const coffeeGrid = fillGrid(coffeeItems.length, { sm: 2, lg: 3 })
   const categories: MenuCategory[] = CATEGORY_ORDER.map((category) => ({
     id: category,
     label: t.dining.categories[category],
@@ -199,7 +199,7 @@ export default async function DiningPage({ params }: Props) {
 
           {/* Coffee menu as photo cards, like the guest favourites but on green */}
           {coffeeItems.length > 0 && (
-            <ul data-stagger className={cn(coffeeGrid.grid, 'gap-3 sm:gap-5')}>
+            <ul data-stagger className={cn(coffeeGrid.grid, 'gap-5')}>
               {coffeeItems.map((item, i) => (
                 <MenuCard
                   key={item.id}

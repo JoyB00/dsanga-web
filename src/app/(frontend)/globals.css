@@ -189,15 +189,10 @@
   font-weight: 500;
 }
 
-/* Header: frosted glass, solid where backdrop-filter is unsupported (§4.1) */
+/* Header bar and phone menu: solid white. No backdrop blur: over dark photo sections a see-through
+   bar kept changing tone and flickered while scrolling fast (client feedback, Dec 2026). */
 .glass {
-  background: rgb(255 255 255 / 0.95);
-}
-@supports (backdrop-filter: blur(1px)) {
-  .glass {
-    background: rgb(255 255 255 / 0.82);
-    backdrop-filter: blur(14px) saturate(1.4);
-  }
+  background: var(--color-white);
 }
 
 /* Press feedback on cards that are one link (touch has no hover). */

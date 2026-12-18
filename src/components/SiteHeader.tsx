@@ -27,7 +27,7 @@ type Props = {
 }
 
 /**
- * Layout v2 §4.1: floating pill header, frosted over the hero, sticky with a stronger shadow once
+ * Layout v2 §4.1: floating pill header, solid white (frosted glass dropped: it flickered over dark sections), sticky with a stronger shadow once
  * scrolled. On phones a menu button opens a panel; Escape closes it and returns focus to the button.
  */
 export function SiteHeader({
